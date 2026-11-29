@@ -22,7 +22,9 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "audit": "npm audit --audit-level=high",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "mobile-check": "node scripts/mobile-check.mjs",
+    "privacy-scan": "node scripts/privacy-scan.mjs"
   },
   "dependencies": {
     "@blocknote/core": "0.24.0",
