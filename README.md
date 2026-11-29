@@ -30,6 +30,4 @@ npm run dev                  # http://localhost:3000
 
 ## Contributing
 
-Guidance for Claude Code is in [`CLAUDE.md`](CLAUDE.md).
-
 Work on a feature branch, open a pull request against `main`, and use Conventional Commits (`feat:`, `fix:`, `docs:` …). CI (lint and types, unit tests, audit, end-to-end tests) must pass before merging.
