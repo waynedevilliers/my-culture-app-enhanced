@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@myculture.app';
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@example.org';
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? '';
 
 // One full run on desktop is enough; mobile uses the same pages.

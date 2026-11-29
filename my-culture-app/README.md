@@ -98,8 +98,9 @@ escaped in every email, and failures are logged without addresses.
 
 ## Access rules for API routes
 
-`src/proxy.ts` verifies the token on every `/api` request and passes the user
-to the route handler. Routes that only admins use are listed in
+`src/proxy.ts` verifies the token on every `/api` request, loads the account
+from the database (role and email come from there, see "How login works")
+and passes the user to the route handler. Routes that only admins use are listed in
 `PROTECTED_ROUTES`; routes that mix public and admin methods (such as
 `/api/organizations`) check the role in the handler with `requireRole` from
 `src/lib/authz.ts`. Every handler that changes data calls `requireRole` first.
@@ -297,11 +298,12 @@ prisma/seed.ts            sample data
 src/proxy.ts              auth and role check for /api routes
 src/app/                  routes: (site)/ public pages, dashboard/ admin pages, api/ route handlers
 src/views/                page components moved from the old app (was src/pages)
-src/components/ sections/ contexts/ hooks/ services/ utils/ schemas/ i18n/
+src/components/ sections/ contexts/ hooks/ services/ utils/ i18n/
                           moved from the old app unchanged
 src/lib/router.tsx        React Router API (Link, NavLink, useNavigate...) on top of
                           Next.js navigation, so moved components work unchanged
-src/lib/                  auth, API helpers, validation
+src/lib/                  auth, session, rate limits, API helpers, storage, email
+src/lib/schemas/          Zod schemas for all API input
 tests/                    API tests (Node)
 src/tests/                UI tests moved from the old app (jsdom)
 ```
@@ -343,8 +345,9 @@ the full rule set.
 ## Known moderate advisories
 
 `npm audit` reports moderate advisories in the BlockNote editor stack
-(tiptap, uuid) and i18next. Fixing them needs BlockNote 0.57 and i18next 26,
-both major upgrades for their own pull request. High and critical advisories
+(tiptap, uuid) and in `postcss-selector-parser` (through
+`@tailwindcss/typography`, build time only). Fixing the BlockNote ones needs
+BlockNote 0.57, a major upgrade for its own pull request. High and critical advisories
 fail CI. `effect`, `deepmerge-ts` (Prisma CLI) and `playwright-core` are
 pinned through `overrides` in `package.json`.
 

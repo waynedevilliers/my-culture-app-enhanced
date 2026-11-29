@@ -9,7 +9,7 @@ import {
   errorResponse,
   extractUserFromHeaders,
 } from '@/lib/api';
-import { LoginSchema } from '@/lib/validation';
+import { LoginSchema } from '@/lib/schemas/auth';
 import {
   clientAddress,
   hitLimit,

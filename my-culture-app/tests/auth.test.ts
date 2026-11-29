@@ -43,6 +43,17 @@ beforeEach(() => {
 });
 
 describe('POST /api/auth/login', () => {
+  it('finds the account whatever the case and spaces of the email', async () => {
+    findUnique.mockResolvedValue(dbUser());
+    const res = await loginRoute(
+      loginRequest({ email: '  Admin@Example.COM ', password: PASSWORD })
+    );
+    expect(res.status).toBe(200);
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { email: 'admin@example.com' },
+    });
+  });
+
   it.each(['ADMIN', 'SUPER_ADMIN'])(
     'logs in a %s and returns a valid token',
     async (role) => {

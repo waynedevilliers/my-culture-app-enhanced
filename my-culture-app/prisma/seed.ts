@@ -46,13 +46,13 @@ async function main() {
   });
 
   await prisma.organization.upsert({
-    where: { email: 'org@myculture.app' },
+    where: { email: 'org@example.org' },
     update: {},
     create: {
       name: 'MyCulture Foundation',
-      email: 'org@myculture.app',
+      email: 'org@example.org',
       description: 'A platform for cultural events and community engagement',
-      website: 'https://myculture.app',
+      website: 'https://example.org',
       verified: true,
       published: true,
       approvalStatus: 'approved',
