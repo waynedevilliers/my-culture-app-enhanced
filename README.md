@@ -15,9 +15,12 @@ Everything about setup, development, tests and deployment is in [`my-culture-app
 
 ```bash
 cd my-culture-app
-npm install
-cp .env.example .env   # then fill in DATABASE_URL and JWT_SECRET
-npm run dev            # http://localhost:3000
+npm ci
+cp .env.example .env.local   # then fill in DATABASE_URL and JWT_SECRET
+npm run db:push              # create the tables
+SEED_ADMIN_PASSWORD='...' npm run prisma:seed   # super admin and sample data
+npm run seed:demo            # optional: 6 demo organisations with certificates
+npm run dev                  # http://localhost:3000
 ```
 
 ## Production
@@ -26,5 +29,7 @@ npm run dev            # http://localhost:3000
 - Pull requests get a preview deployment; `main` deploys to production.
 
 ## Contributing
+
+Guidance for Claude Code is in [`CLAUDE.md`](CLAUDE.md).
 
 Work on a feature branch, open a pull request against `main`, and use Conventional Commits (`feat:`, `fix:`, `docs:` …). CI (lint and types, unit tests, audit, end-to-end tests) must pass before merging.

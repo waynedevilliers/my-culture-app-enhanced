@@ -12,18 +12,19 @@ here depends on them.
 | Database schema (Prisma, PostgreSQL) | Done: `prisma/schema.prisma` |
 | Admin login (`POST /api/auth/login`), current admin (`GET /api/auth/me`) | Done |
 | Health check (`GET /api/health`) | Done |
-| All pages and the dashboard (moved from `my-culture-frontend`) | Done, pixel-identical to the old app |
+| All pages and the dashboard (moved from `my-culture-frontend`) | Done; since then changed on purpose: sticky navbar, Impressum and Datenschutz pages, mobile overflow fixes |
 | Organisations: public list and detail, Join us applications, dashboard list/create/edit/delete, applications approve/reject | Done |
 | Image upload (`POST /api/file/upload`): Vercel Blob in production, `public/uploads` locally | Done |
 | Users (`/api/users`): list (scoped for organisation admins), super admin edit and delete, own profile and password (`/api/users/update`) | Done |
-| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
+| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `legacy/my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
 | Newsletter API | Not moved yet: those pages show "Request failed with status code 404" until their routes exist |
 
 The pages were moved without changing markup, classes or CSS: Tailwind 3 +
-DaisyUI 4 with the same `myCulture` theme. Old and new were compared with
-full-page screenshots at 1440x900 and 375x667 on 9 pages (public pages,
-dashboard, event and newsletter editors): no pixel differs.
+DaisyUI 4 with the same `myCulture` theme. At the time of the move, old and
+new were compared with full-page screenshots at 1440x900 and 375x667 on 9
+pages, and no pixel differed. Later design changes are documented with
+screenshots in `docs/`.
 
 ## Who can log in
 
@@ -150,6 +151,13 @@ schema push uses that direct connection; on other hosts `DATABASE_URL` is
 used. Without `--accept-data-loss`, a schema
 change that would delete data stops the build and the live version keeps
 running; such a change needs a deliberate manual step.
+
+Environment variables on the Vercel project: `DATABASE_URL`, `JWT_SECRET`,
+`BLOB_READ_WRITE_TOKEN` and `EMAIL_PASS` are stored as Sensitive (they cannot
+be read back; take the database connection string from the Neon console when
+a script needs it). `APP_URL` is set for production only, so previews use
+their own address in links. `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`,
+`EMAIL_USER` and `EMAIL_FROM` complete the email setup.
 
 ## Setup
 
