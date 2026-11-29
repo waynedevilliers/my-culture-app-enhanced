@@ -57,13 +57,30 @@ test('no page is wider than the screen', async ({ page }) => {
     for (const { path } of publicPages) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
-      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      }));
-      expect(scrollWidth, `${path} (${label})`).toBeLessThanOrEqual(
-        clientWidth
-      );
+      const { scrollWidth, clientWidth, culprits } = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        // Name the elements that stick out, so a failure says what to fix.
+        const culprits = [...document.querySelectorAll('body *')]
+          .filter((el) => {
+            if (el.closest('.drawer-side')) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.right > width + 1;
+          })
+          .slice(-3)
+          .map(
+            (el) =>
+              `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${(el.textContent ?? '').trim().slice(0, 30)}"`
+          );
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: width,
+          culprits,
+        };
+      });
+      expect(
+        scrollWidth,
+        `${path} (${label}): ${culprits.join(', ')}`
+      ).toBeLessThanOrEqual(clientWidth);
     }
   };
   await checkAll('project viewport');
