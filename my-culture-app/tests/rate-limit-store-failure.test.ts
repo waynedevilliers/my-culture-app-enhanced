@@ -12,7 +12,7 @@ vi.mock('rate-limiter-flexible', async (importOriginal) => {
     consume() {
       return Promise.reject(new Error('connection refused'));
     }
-    get() {
+    reward() {
       return Promise.reject(new Error('connection refused'));
     }
     delete() {
@@ -22,13 +22,13 @@ vi.mock('rate-limiter-flexible', async (importOriginal) => {
   return { ...original, RateLimiterPrisma: FailingLimiter };
 });
 
-import { blockedFor, hitLimit, resetLimit } from '@/lib/rate-limit';
+import { hitLimit, refundLimit, resetLimit } from '@/lib/rate-limit';
 
 describe('rate limit store failure', () => {
   it('allows the request and logs the error', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await hitLimit('loginAccount', 'k')).toBeNull();
-    expect(await blockedFor('loginAccount', 'k')).toBeNull();
+    await expect(refundLimit('loginAccount', 'k')).resolves.toBeUndefined();
     await expect(resetLimit('loginAccount', 'k')).resolves.toBeUndefined();
     expect(log).toHaveBeenCalledWith(
       'Rate limit store failed (loginAccount):',

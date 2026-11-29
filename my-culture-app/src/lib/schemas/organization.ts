@@ -132,4 +132,5 @@ export const RejectSchema = z.object({
     .transform((value) => (value ? value : undefined)),
 });
 
-export const IdSchema = z.coerce.number().int().positive();
+// Upper bound: PostgreSQL integer ids; larger numbers would make the query fail.
+export const IdSchema = z.coerce.number().int().positive().max(2_147_483_647);

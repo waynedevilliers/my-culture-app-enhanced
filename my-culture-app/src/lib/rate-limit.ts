@@ -24,6 +24,8 @@ export const LIMITS = {
   apply: { points: 10, duration: 60 * MINUTE },
   // Set-password attempts from one address.
   setPassword: { points: 10, duration: 15 * MINUTE },
+  // Password changes by one logged-in user.
+  passwordChange: { points: 5, duration: 15 * MINUTE },
   // Newsletter sign-ups from one address.
   newsletter: { points: 10, duration: 60 * MINUTE },
 } as const;
@@ -84,20 +86,12 @@ export async function hitLimit(
   }
 }
 
-/** Seconds to wait if the limit is already used up, without counting. */
-export async function blockedFor(
-  name: LimitName,
-  key: string
-): Promise<number | null> {
+/** Give back one counted attempt, for example after a successful login. */
+export async function refundLimit(name: LimitName, key: string) {
   try {
-    const state = await limiter(name).get(key);
-    if (state && state.consumedPoints >= LIMITS[name].points) {
-      return Math.max(1, Math.ceil(state.msBeforeNext / 1000));
-    }
-    return null;
+    await limiter(name).reward(key, 1);
   } catch (error) {
     logStoreError(name, error);
-    return null;
   }
 }
 

@@ -19,6 +19,12 @@ export function badRequest(message: string) {
   });
 }
 
+export function payloadTooLarge(message: string) {
+  return NextResponse.json(errorResponse('Payload too large', message), {
+    status: 413,
+  });
+}
+
 export function forbidden(message = 'Insufficient permissions') {
   return NextResponse.json(errorResponse('Forbidden', message), {
     status: 403,

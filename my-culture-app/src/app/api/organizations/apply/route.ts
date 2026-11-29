@@ -5,11 +5,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { ApplicationSchema } from '@/lib/schemas/organization';
-import { ImageUploadError, storeImage } from '@/lib/storage';
+import { ImageUploadError, isUploadTooLarge, storeImage } from '@/lib/storage';
 import {
   badRequest,
   conflict,
   isPrismaError,
+  payloadTooLarge,
   serverError,
   validationError,
 } from '@/lib/route-errors';
@@ -39,6 +40,10 @@ const TEXT_FIELDS = [
 export async function POST(req: Request) {
   const wait = await hitLimit('apply', clientAddress(req));
   if (wait) return tooManyRequests(wait);
+
+  if (isUploadTooLarge(req)) {
+    return payloadTooLarge('Images can be at most 10 MB');
+  }
 
   let form: FormData;
   try {

@@ -17,6 +17,8 @@ import { POST as applyRoute } from '@/app/api/organizations/apply/route';
 import { POST as setPasswordRoute } from '@/app/api/auth/set-password/route';
 import { hashPassword } from '@/lib/auth';
 import { LIMITS, clientAddress } from '@/lib/rate-limit';
+import { PUT as updateOwn } from '@/app/api/users/update/route';
+import { asUser, jsonRequest } from './helpers/requests';
 
 const PASSWORD = 'Correct-Horse-1';
 let passwordHash: string;
@@ -167,6 +169,43 @@ describe('Join us and set password', () => {
         })
       );
     for (let i = 0; i < LIMITS.setPassword.points; i++) {
+      expect((await attempt()).status).toBe(400);
+    }
+    expect((await attempt()).status).toBe(429);
+  });
+});
+
+describe('counting before checking', () => {
+  it('lets no parallel burst of wrong passwords past the limit', async () => {
+    const address = nextAddress();
+    const results = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        loginRoute(loginRequest(address, 'wrong-password'))
+      )
+    );
+    const statuses = results.map((res) => res.status);
+    expect(statuses.filter((status) => status === 401)).toHaveLength(
+      LIMITS.loginAccount.points
+    );
+    expect(statuses.filter((status) => status === 429)).toHaveLength(
+      12 - LIMITS.loginAccount.points
+    );
+  });
+});
+
+describe('password change', () => {
+  it(`refuses after ${LIMITS.passwordChange.points} attempts per user`, async () => {
+    findUnique.mockResolvedValue({ password: passwordHash });
+    const attempt = () =>
+      updateOwn(
+        jsonRequest(
+          '/api/users/update',
+          'PUT',
+          { password: 'not-the-password', newPassword: 'New-Password-123' },
+          asUser('ADMIN', 777)
+        )
+      );
+    for (let i = 0; i < LIMITS.passwordChange.points; i++) {
       expect((await attempt()).status).toBe(400);
     }
     expect((await attempt()).status).toBe(429);

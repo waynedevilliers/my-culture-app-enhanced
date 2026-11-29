@@ -8,6 +8,21 @@ import { put } from '@vercel/blob';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
+// Room for the other form fields around the image.
+const FORM_OVERHEAD_BYTES = 256 * 1024;
+
+/**
+ * True when the request body is announced as bigger than an image may be.
+ * Checked before parsing, because an oversized body cannot be read as a
+ * form and would otherwise give a misleading error.
+ */
+export function isUploadTooLarge(req: Request): boolean {
+  const length = Number(req.headers.get('content-length'));
+  return (
+    Number.isFinite(length) && length > MAX_IMAGE_BYTES + FORM_OVERHEAD_BYTES
+  );
+}
+
 type ImageType = 'png' | 'jpeg' | 'webp';
 
 const CONTENT_TYPES: Record<ImageType, string> = {
