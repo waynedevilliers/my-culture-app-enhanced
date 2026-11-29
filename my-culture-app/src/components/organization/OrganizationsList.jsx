@@ -39,7 +39,7 @@ const OrganizationList = () => {
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4 hyphens-auto break-words">
             {/* A real space, not a margin, so the heading can wrap on phones. */}
             {t('hero.featuredOrganizations').split(' ')[0]}{' '}
             <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">

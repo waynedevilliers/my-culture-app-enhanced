@@ -63,6 +63,11 @@ test('no page is wider than the screen', async ({ page }) => {
         const culprits = [...document.querySelectorAll('body *')]
           .filter((el) => {
             if (el.closest('.drawer-side')) return false;
+            // Skip elements inside a clipping box; they cannot widen the page.
+            for (let p = el.parentElement; p; p = p.parentElement) {
+              if (/hidden|clip/.test(getComputedStyle(p).overflowX))
+                return false;
+            }
             const rect = el.getBoundingClientRect();
             return rect.width > 0 && rect.right > width + 1;
           })
