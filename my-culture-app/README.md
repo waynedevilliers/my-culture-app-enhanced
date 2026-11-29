@@ -277,8 +277,27 @@ pinned through `overrides` in `package.json`.
 - `/test-join-us` (a leftover test page) was not moved.
 - Unused components that no page rendered (gallery, images, subscriber
   list, event map and list, three landing sections) were not kept; they are
-  still in `my-culture-frontend`.
+  still in `legacy/my-culture-frontend`.
 - Fixed while adding CI: a third missing icon (`EmptyState`), and
   accessibility: labels for icon-only links and buttons, the menu toggle and
   the organisation type select; the mobile menu list holds only list items.
   Screenshots before and after are identical.
+
+## Changes after the move
+
+Deliberate changes since the pages were moved, newest first. Each UI change
+has notes and screenshots in `docs/`.
+
+| PR | Change | Docs |
+| --- | --- | --- |
+| #40 | `npm run seed:demo`: six demo organisations with images and certificates (see Setup) | `docs/demo-content/` |
+| #39 | Old backend and frontend moved into `legacy/`; their Vercel projects disconnected from the repo | |
+| #38 | No page is wider than the screen: heading spacing on the start page, hyphenation on Join us; an e2e test checks every public page | `docs/overflow/` |
+| #37 | Sticky navbar: the big logo sits centred above the menu, and a small logo slides in on the left once it scrolls away | `docs/navbar/` |
+| #36 | Official Impressum and Datenschutzerklärung of Culture Academy e. V.; the old `/privacy` redirects (308) to `/datenschutz` | `docs/legal-pages/` |
+| #35 | Impressum and Datenschutz split into two pages on the light background; favicon and touch icon made from the grow logo | `docs/legal-pages/` |
+
+Open points: the Datenschutzerklärung still describes Usercentrics, a
+contact form and eCommerce, and does not yet mention Vercel, Neon, Blob or
+browser storage, so it needs the owner's review. Email needs working SMTP
+credentials. The newsletter API is not moved yet.
