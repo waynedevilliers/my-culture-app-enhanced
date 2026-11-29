@@ -486,26 +486,6 @@
       "confirmedCount": "Confirmed subscribers: {{count}}"
     }
   },
-  "emailVerification": {
-    "verifying": "Verifying your email...",
-    "failed": {
-      "title": "Verification Failed",
-      "message": "The verification link is invalid or has expired. Please try registering again."
-    },
-    "success": {
-      "title": "Email Verified!",
-      "message": "Your organization {{organizationName}} has been successfully verified and activated.",
-      "adminAccount": {
-        "title": "Your Admin Account",
-        "description": "An admin account has been created for your organization:",
-        "instructions": "You can now log in to access your admin dashboard and create certificates."
-      }
-    },
-    "buttons": {
-      "goHome": "Go to Homepage",
-      "goToLogin": "Go to Login"
-    }
-  },
   "setPassword": {
     "title": "Set your password",
     "intro": "Set the password for your admin account. The link is valid for 48 hours and works once.",

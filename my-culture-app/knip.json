@@ -1,4 +1,3 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["src/lib/validation.ts", "src/lib/types/index.ts"]
+  "$schema": "https://unpkg.com/knip@6/schema.json"
 }

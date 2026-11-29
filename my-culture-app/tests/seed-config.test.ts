@@ -14,7 +14,7 @@ describe('readSeedAdminConfig', () => {
   it('uses the default admin email when none is given', () => {
     expect(
       readSeedAdminConfig({ SEED_ADMIN_PASSWORD: 'a-long-password-123' }).email
-    ).toBe('admin@myculture.app');
+    ).toBe('admin@example.org');
   });
 
   it('refuses to seed without a password, instead of using a default', () => {
