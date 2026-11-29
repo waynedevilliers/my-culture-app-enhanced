@@ -98,6 +98,31 @@ to the route handler. Routes that only admins use are listed in
 `/api/organizations`) check the role in the handler with `requireRole` from
 `src/lib/authz.ts`. Every handler that changes data calls `requireRole` first.
 
+## Security headers and rate limits
+
+Every response carries security headers (`src/lib/security-headers.ts`,
+set in `next.config.ts`): a Content-Security-Policy that forbids framing,
+`<base>` and plugins and keeps forms on this site, `X-Frame-Options`,
+`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS.
+`X-Powered-By` is off. A full script and image policy (nonces, Blob host)
+is not set yet.
+
+Rate limits (`src/lib/rate-limit.ts`, rate-limiter-flexible) answer 429 with
+`Retry-After`:
+
+| Endpoint | Limit |
+| --- | --- |
+| Login | 5 failed attempts per email and address, 30 per address, per 15 minutes; a successful login clears the email counter |
+| Join us (`/api/organizations/apply`) | 10 applications per address per hour |
+| Set password | 10 attempts per address per 15 minutes |
+
+Counters are stored in PostgreSQL (table `RateLimiterFlexible`), so they
+hold across serverless instances and need nothing extra when self-hosted.
+If the store fails, requests are allowed and the error is logged. The
+address comes from `X-Forwarded-For`: behind a self-hosted reverse proxy,
+the proxy must set that header itself. Locally, repeated e2e runs within an
+hour can reach the Join us limit; clear the table to reset.
+
 ## Uploads
 
 Images are checked by their content (PNG, JPEG or WebP, at most 10 MB), not by
