@@ -4,12 +4,16 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { DASHBOARD_ROLES, requireRole } from '@/lib/authz';
-import { ImageUploadError, storeImage } from '@/lib/storage';
-import { badRequest, serverError } from '@/lib/route-errors';
+import { ImageUploadError, isUploadTooLarge, storeImage } from '@/lib/storage';
+import { badRequest, payloadTooLarge, serverError } from '@/lib/route-errors';
 
 export async function POST(req: Request) {
   const auth = requireRole(req, DASHBOARD_ROLES);
   if (auth.response) return auth.response;
+
+  if (isUploadTooLarge(req)) {
+    return payloadTooLarge('Images can be at most 10 MB');
+  }
 
   let form: FormData;
   try {

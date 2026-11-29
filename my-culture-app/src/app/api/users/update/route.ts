@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { comparePassword, hashPassword } from '@/lib/auth';
 import { DASHBOARD_ROLES, requireRole } from '@/lib/authz';
+import { hitLimit, tooManyRequests } from '@/lib/rate-limit';
 import { PasswordChangeSchema, ProfileUpdateSchema } from '@/lib/schemas/user';
 import { toUiUser, userSelect } from '@/lib/users';
 import {
@@ -28,6 +29,10 @@ export async function PUT(req: Request) {
 
   try {
     if ('newPassword' in body) {
+      // Slows down guessing the current password with a stolen session.
+      const wait = await hitLimit('passwordChange', String(userId));
+      if (wait) return tooManyRequests(wait);
+
       const parsed = PasswordChangeSchema.safeParse(body);
       if (!parsed.success) return validationError(parsed.error);
 
