@@ -3,6 +3,7 @@
 import { FaFacebook, FaInstagram, FaEnvelope, FaPhone } from 'react-icons/fa6';
 import { Link } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
+import NewsletterSignup from '../components/newsletter/NewsletterSignup.jsx';
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ const Footer = () => {
                 {t('footer.connectDescription')}
               </p>
               <div className="w-1/2 border-b-4 border-primary pt-4 hidden md:block"></div>
+              <NewsletterSignup />
             </div>
 
             <div className="flex-1 space-y-4 md:text-right">

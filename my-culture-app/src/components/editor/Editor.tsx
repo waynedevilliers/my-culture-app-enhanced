@@ -30,12 +30,6 @@ import { uploadFile } from '../../utils/editor';
 import { RiAlertFill } from 'react-icons/ri';
 import { Alert } from './Alert';
 
-async function saveToStorage(jsonBlocks: unknown) {
-  // Save contents to local storage. You might want to debounce this or replace
-  // with a call to your API / database.
-  localStorage.setItem('editorContent', JSON.stringify(jsonBlocks));
-}
-
 // Video, file and audio blocks are not offered in the editor.
 const {
   video: _video,
@@ -55,7 +49,14 @@ const schema = withMultiColumn(
 
 type EditorBlock = typeof schema.PartialBlock;
 
-const Editor = ({ content }: { content?: EditorBlock[] }) => {
+interface EditorProps {
+  /** Blocks to start with, e.g. a saved newsletter being edited. */
+  content?: EditorBlock[];
+  /** Called on every change with the blocks and their HTML. */
+  onChange?: (blocks: unknown[], html: string) => void;
+}
+
+const Editor = ({ content, onChange: onContentChange }: EditorProps) => {
   const [editorContent, setEditorContent] = useState<EditorBlock[] | undefined>(
     undefined
   );
@@ -66,8 +67,7 @@ const Editor = ({ content }: { content?: EditorBlock[] }) => {
 
   const onChange = async () => {
     const html = await editor.blocksToHTMLLossy(editor.document);
-    await saveToStorage(editor.document);
-    localStorage.setItem('htmlContent', html);
+    onContentChange?.(editor.document, html);
   };
 
   const editor = useCreateBlockNote(

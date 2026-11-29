@@ -9,6 +9,7 @@ import {
   FaHouseChimneyUser,
   FaPlus,
   FaUserGroup,
+  FaEnvelope,
   FaChartBar,
   FaInfo,
   FaBarsStaggered,
@@ -23,7 +24,8 @@ import NotificationCenter from '../notification/NotificationCenter';
 
 const Navigation = () => {
   const { logout, user } = useUser();
-  // New organisations and applications are for super admins only.
+  // New organisations, applications and newsletters are for super admins
+  // only.
   const isSuperAdmin = user?.role === 'superAdmin';
   const { t } = useTranslation();
   const [isChecked, setIsChecked] = useState(false);
@@ -190,46 +192,63 @@ const Navigation = () => {
               </ul>
             </details>
           </li>
-          <li>
-            <details>
-              <summary>
-                <span className="text-2xl">
-                  <FaNewspaper />
-                </span>{' '}
-                {t('admin.navigation.newsletter')}
-              </summary>
-              <ul className="flex flex-col gap-4 mt-4">
-                <li>
-                  <NavLink
-                    to="/dashboard/newsletter"
-                    onClick={drawerHandler}
-                    className={({ isActive }) =>
-                      isActive ? 'text-primary' : ''
-                    }
-                  >
-                    <span className="text-2xl">
-                      <FaChartBar />
-                    </span>{' '}
-                    {t('admin.navigation.overview')}{' '}
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink
-                    to="/dashboard/new-newsletter"
-                    onClick={drawerHandler}
-                    className={({ isActive }) =>
-                      isActive ? 'text-primary' : ''
-                    }
-                  >
-                    <span className="text-2xl">
-                      <FaPlus />
-                    </span>{' '}
-                    {t('admin.navigation.newNewsletter')}{' '}
-                  </NavLink>
-                </li>
-              </ul>
-            </details>
-          </li>
+          {/* Newsletters are written and sent by grow only. */}
+          {isSuperAdmin && (
+            <li>
+              <details>
+                <summary>
+                  <span className="text-2xl">
+                    <FaNewspaper />
+                  </span>{' '}
+                  {t('admin.navigation.newsletter')}
+                </summary>
+                <ul className="flex flex-col gap-4 mt-4">
+                  <li>
+                    <NavLink
+                      to="/dashboard/newsletter"
+                      onClick={drawerHandler}
+                      className={({ isActive }) =>
+                        isActive ? 'text-primary' : ''
+                      }
+                    >
+                      <span className="text-2xl">
+                        <FaChartBar />
+                      </span>{' '}
+                      {t('admin.navigation.overview')}{' '}
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink
+                      to="/dashboard/new-newsletter"
+                      onClick={drawerHandler}
+                      className={({ isActive }) =>
+                        isActive ? 'text-primary' : ''
+                      }
+                    >
+                      <span className="text-2xl">
+                        <FaPlus />
+                      </span>{' '}
+                      {t('admin.navigation.newNewsletter')}{' '}
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink
+                      to="/dashboard/subscribers"
+                      onClick={drawerHandler}
+                      className={({ isActive }) =>
+                        isActive ? 'text-primary' : ''
+                      }
+                    >
+                      <span className="text-2xl">
+                        <FaEnvelope />
+                      </span>{' '}
+                      {t('admin.navigation.subscribers')}
+                    </NavLink>
+                  </li>
+                </ul>
+              </details>
+            </li>
+          )}
           <li>
             <NavLink
               to="/dashboard/users"

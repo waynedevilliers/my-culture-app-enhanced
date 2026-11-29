@@ -112,6 +112,9 @@ describe('proxy', () => {
       '/api/users/3',
       '/api/certificates',
       '/api/file/upload',
+      '/api/newsletters',
+      '/api/newsletters/1',
+      '/api/subscribers',
     ])('protects %s', (path) => {
       expect(proxy(makeRequest(path)).status).toBe(401);
     });
@@ -127,6 +130,37 @@ describe('proxy', () => {
         expect(res.status).toBe(403);
       }
     );
+
+    it.each(['/api/newsletters', '/api/newsletters/1', '/api/subscribers/1'])(
+      'refuses an organisation admin on %s',
+      (path) => {
+        const res = proxy(
+          makeRequest(path, {
+            Authorization: `Bearer ${tokenFor('ADMIN')}`,
+          })
+        );
+        expect(res.status).toBe(403);
+      }
+    );
+
+    it('allows a super admin on the newsletter routes', () => {
+      const res = proxy(
+        makeRequest('/api/newsletters', {
+          Authorization: `Bearer ${tokenFor('SUPER_ADMIN')}`,
+        })
+      );
+      expect(res.status).toBe(200);
+    });
+  });
+
+  describe('public newsletter routes', () => {
+    it.each([
+      '/api/newsletter/subscribe',
+      '/api/newsletter/confirm',
+      '/api/newsletter/unsubscribe',
+    ])('lets %s through without a token', (path) => {
+      expect(proxy(makeRequest(path)).status).toBe(200);
+    });
   });
 
   describe('routes whose handlers check the role', () => {

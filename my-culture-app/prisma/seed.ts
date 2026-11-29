@@ -2,6 +2,7 @@
 // Requires SEED_ADMIN_PASSWORD (and optionally SEED_ADMIN_EMAIL).
 // Safe to run more than once: every record is looked up before it is created.
 
+import { randomBytes } from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/lib/auth';
 import { readSeedAdminConfig } from '../src/lib/seed/config';
@@ -79,8 +80,9 @@ async function main() {
     update: {},
     create: {
       email: 'subscriber@example.com',
-      name: 'Sample Subscriber',
-      subscribed: true,
+      token: randomBytes(24).toString('base64url'),
+      confirmationSentAt: new Date(),
+      confirmedAt: new Date(),
     },
   });
 

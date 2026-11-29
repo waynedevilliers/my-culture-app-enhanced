@@ -19,6 +19,10 @@ export const PROTECTED_ROUTES: ReadonlyArray<[prefix: string, roles: Role[]]> =
     ['/api/users', ALL_ROLES],
     ['/api/file', ['ADMIN', 'SUPER_ADMIN']],
     ['/api/certificates', ['ADMIN', 'SUPER_ADMIN']],
+    // Newsletters are written and sent by grow only. The public sign-up,
+    // confirm and unsubscribe routes are under /api/newsletter (singular).
+    ['/api/newsletters', ['SUPER_ADMIN']],
+    ['/api/subscribers', ['SUPER_ADMIN']],
   ];
 
 // Headers the proxy sets for route handlers. Clients must never set them.

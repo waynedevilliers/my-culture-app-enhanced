@@ -2,7 +2,6 @@
 
 import ProfileHeader from '../components/profile/ProfileHeader.jsx';
 import PersonalInfo from '../components/profile/PersonalInfo.jsx';
-import NewsletterSubscription from '../components/profile/NewsletterSubscription.jsx';
 import { RowsPhotoAlbum } from 'react-photo-album';
 import impressions from '../utils/impressions.ts';
 
@@ -28,7 +27,6 @@ const Profile = () => {
         </aside>
         <section className="flex-1 flex flex-col gap-8 p-6 z-10">
           <PersonalInfo />
-          <NewsletterSubscription />
         </section>
       </div>
     </main>
