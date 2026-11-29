@@ -53,15 +53,23 @@ test('footer links lead to Impressum and Datenschutz', async ({ page }) => {
 });
 
 test('no page is wider than the screen', async ({ page }) => {
-  for (const { path } of publicPages) {
-    await page.goto(path);
-    await page.waitForLoadState('networkidle');
-    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
-    expect(scrollWidth, path).toBeLessThanOrEqual(clientWidth);
-  }
+  const checkAll = async (label: string) => {
+    for (const { path } of publicPages) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(scrollWidth, `${path} (${label})`).toBeLessThanOrEqual(
+        clientWidth
+      );
+    }
+  };
+  await checkAll('project viewport');
+  // Smallest common phone width: long German words must still fit.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await checkAll('320px');
 });
 
 test('old /privacy link redirects to /datenschutz', async ({ page }) => {
