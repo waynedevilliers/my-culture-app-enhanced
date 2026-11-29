@@ -386,3 +386,11 @@ model PasswordToken {
 
   @@index([userId])
 }
+
+// Counters for rate limits (login, Join us, set password), managed by
+// rate-limiter-flexible. Rows expire on their own; nothing else uses them.
+model RateLimiterFlexible {
+  key    String    @id
+  points Int
+  expire DateTime?
+}

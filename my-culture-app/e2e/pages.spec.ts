@@ -53,15 +53,49 @@ test('footer links lead to Impressum and Datenschutz', async ({ page }) => {
 });
 
 test('no page is wider than the screen', async ({ page }) => {
-  for (const { path } of publicPages) {
-    await page.goto(path);
-    await page.waitForLoadState('networkidle');
-    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
-    expect(scrollWidth, path).toBeLessThanOrEqual(clientWidth);
-  }
+  const checkAll = async (label: string) => {
+    for (const { path } of publicPages) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const { scrollWidth, clientWidth, culprits } = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        // Name the elements that stick out, so a failure says what to fix.
+        const culprits = [...document.querySelectorAll('body *')]
+          .filter((el) => {
+            if (el.closest('.drawer-side')) return false;
+            // Skip elements inside a clipping box; they cannot widen the page.
+            for (let p = el.parentElement; p; p = p.parentElement) {
+              if (/hidden|clip/.test(getComputedStyle(p).overflowX))
+                return false;
+            }
+            const rect = el.getBoundingClientRect();
+            // The box itself sticks out, or its text spills out of it.
+            return (
+              rect.width > 0 &&
+              (rect.right > width + 1 || el.scrollWidth > el.clientWidth + 1)
+            );
+          })
+          .slice(-3)
+          .map(
+            (el) =>
+              `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${(el.textContent ?? '').trim().slice(0, 30)}"`
+          );
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: width,
+          culprits,
+        };
+      });
+      expect(
+        scrollWidth,
+        `${path} (${label}): ${culprits.join(', ')}`
+      ).toBeLessThanOrEqual(clientWidth);
+    }
+  };
+  await checkAll('project viewport');
+  // Smallest common phone width: long German words must still fit.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await checkAll('320px');
 });
 
 test('old /privacy link redirects to /datenschutz', async ({ page }) => {
@@ -70,6 +104,22 @@ test('old /privacy link redirects to /datenschutz', async ({ page }) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Datenschutzerklärung' })
   ).toBeVisible();
+});
+
+test('every response carries the security headers', async ({ request }) => {
+  for (const path of ['/', '/api/health']) {
+    const headers = (await request.get(path)).headers();
+    expect(headers['content-security-policy'], path).toContain(
+      "frame-ancestors 'none'"
+    );
+    expect(headers['x-frame-options'], path).toBe('DENY');
+    expect(headers['x-content-type-options'], path).toBe('nosniff');
+    expect(headers['referrer-policy'], path).toBe(
+      'strict-origin-when-cross-origin'
+    );
+    expect(headers['strict-transport-security'], path).toContain('max-age=');
+    expect(headers['x-powered-by'], path).toBeUndefined();
+  }
 });
 
 test('favicon and touch icon are served', async ({ request }) => {

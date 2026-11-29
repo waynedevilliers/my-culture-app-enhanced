@@ -13,6 +13,7 @@ import {
   serverError,
   validationError,
 } from '@/lib/route-errors';
+import { clientAddress, hitLimit, tooManyRequests } from '@/lib/rate-limit';
 
 const SetPasswordSchema = z.object({
   token: z.string().min(20).max(200),
@@ -26,6 +27,9 @@ const INVALID_LINK = () =>
   badRequest('This link is invalid or has expired. Please ask for a new one.');
 
 export async function POST(req: Request) {
+  const wait = await hitLimit('setPassword', clientAddress(req));
+  if (wait) return tooManyRequests(wait);
+
   const parsed = SetPasswordSchema.safeParse(await readJson(req));
   if (!parsed.success) {
     const tokenIssue = parsed.error.issues.some((i) => i.path[0] === 'token');
