@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Long German words (Organisationen, Verbraucherstreitbeilegung) in large
+   headings do not fit 320px phones. Hyphenate only where a word does not
+   fit; wider screens are unchanged. Needs <html lang="de">. */
+h1,
+h2,
+h3 {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 body {
   @apply overflow-x-hidden;
   --toastify-color-dark: #080808;
