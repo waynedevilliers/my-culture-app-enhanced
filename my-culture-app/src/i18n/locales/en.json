@@ -530,5 +530,10 @@
     "invalidLink": "This link is no longer valid. Please sign up again at the bottom of the page.",
     "error": "That did not work. Please try again later.",
     "disabled": "The newsletter is not available at the moment."
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "text": "The Culture Academy e. V. platform for cultural organisations will be available soon.",
+    "contact": "Questions? Write to us:"
   }
 }
