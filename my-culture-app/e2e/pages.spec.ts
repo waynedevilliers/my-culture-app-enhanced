@@ -69,7 +69,11 @@ test('no page is wider than the screen', async ({ page }) => {
                 return false;
             }
             const rect = el.getBoundingClientRect();
-            return rect.width > 0 && rect.right > width + 1;
+            // The box itself sticks out, or its text spills out of it.
+            return (
+              rect.width > 0 &&
+              (rect.right > width + 1 || el.scrollWidth > el.clientWidth + 1)
+            );
           })
           .slice(-3)
           .map(
