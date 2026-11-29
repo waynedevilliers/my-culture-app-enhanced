@@ -107,6 +107,27 @@
         "title": "Willkommen an Bord",
         "description": "Erhalten Sie Zugang zu Ihrem Dashboard und beginnen Sie mit der Ausstellung von Zertifikaten"
       }
+    },
+    "errors": {
+      "checkFields": "Bitte prüfen Sie die markierten Felder.",
+      "duplicateEmail": "Eine Organisation mit dieser E-Mail-Adresse ist bereits registriert.",
+      "tooMany": "Zu viele Versuche. Bitte warten Sie einige Minuten und versuchen Sie es erneut.",
+      "logoTooLarge": "Das Logo ist zu groß (höchstens 10 MB).",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "invalid": "Bitte prüfen Sie diese Angabe.",
+      "fields": {
+        "organizationName": "Bitte geben Sie den Namen der Organisation an (mindestens 2 Zeichen).",
+        "organizationType": "Bitte wählen Sie die Art der Organisation.",
+        "description": "Bitte beschreiben Sie Ihre Organisation (mindestens 10 Zeichen).",
+        "street": "Bitte geben Sie Straße und Hausnummer an.",
+        "postalCode": "Bitte geben Sie eine gültige Postleitzahl an (3 bis 10 Zeichen).",
+        "city": "Bitte geben Sie den Ort an.",
+        "email": "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+        "website": "Bitte geben Sie eine vollständige Webadresse an, z. B. https://beispiel.de.",
+        "establishedYear": "Bitte geben Sie ein Gründungsjahr zwischen 1800 und heute an.",
+        "adminName": "Bitte geben Sie den Namen der Admin-Person an.",
+        "adminEmail": "Bitte geben Sie eine gültige E-Mail-Adresse für die Admin-Person an."
+      }
     }
   },
   "organizations": {

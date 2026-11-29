@@ -2,10 +2,14 @@
 
 import { FaAngleDown, FaAward, FaUsers, FaGlobe } from 'react-icons/fa6';
 import { Link } from 'react-scroll';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 const HeroSection = () => {
+  // With "reduce motion" set in the system, the hero is shown at once
+  // instead of fading and sliding in.
+  const reduceMotion = useReducedMotion();
+  const enter = (from) => (reduceMotion ? false : from);
   const { t } = useTranslation();
 
   return (
@@ -18,14 +22,14 @@ const HeroSection = () => {
 
       <motion.div
         className="relative z-10 text-center max-w-5xl mx-auto"
-        initial={{ opacity: 0, y: -30 }}
+        initial={enter({ opacity: 0, y: -30 })}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
       >
         {/* Main heading */}
         <motion.h1
           className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 leading-tight"
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={enter({ opacity: 0, scale: 0.9 })}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.2 }}
         >
@@ -37,7 +41,7 @@ const HeroSection = () => {
         {/* Subtitle */}
         <motion.p
           className="text-lg sm:text-xl lg:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed"
-          initial={{ opacity: 0, y: 20 }}
+          initial={enter({ opacity: 0, y: 20 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.4 }}
         >
@@ -47,7 +51,7 @@ const HeroSection = () => {
         {/* Stats section */}
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12 max-w-2xl mx-auto"
-          initial={{ opacity: 0, y: 30 }}
+          initial={enter({ opacity: 0, y: 30 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.6 }}
         >
@@ -77,7 +81,7 @@ const HeroSection = () => {
         {/* CTA buttons */}
         <motion.div
           className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12"
-          initial={{ opacity: 0, y: 20 }}
+          initial={enter({ opacity: 0, y: 20 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.8 }}
         >
@@ -102,7 +106,7 @@ const HeroSection = () => {
       {/* Scroll indicator */}
       <motion.div
         className="absolute bottom-8 text-gray-400 text-3xl cursor-pointer hover:text-primary transition-colors duration-300"
-        initial={{ opacity: 0 }}
+        initial={enter({ opacity: 0 })}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 1 }}
       >

@@ -33,6 +33,18 @@ const formPath = '/join-us';
 function measure() {
   const visible = (el) => {
     if (el.closest('[inert]') || el.closest('[hidden]')) return false;
+    // The closed menu drawer (DaisyUI) lies over the page but is not shown.
+    if (
+      el.closest('.drawer-side') &&
+      !document.querySelector('.drawer-toggle:checked')
+    )
+      return false;
+    // A closed dialog (login) and its contents are not shown.
+    if (el.closest('dialog:not([open])')) return false;
+    // Opacity on a parent hides the children too.
+    for (let p = el; p; p = p.parentElement) {
+      if (parseFloat(getComputedStyle(p).opacity) === 0) return false;
+    }
     const cs = getComputedStyle(el);
     if (
       cs.display === 'none' ||
@@ -41,6 +53,8 @@ function measure() {
     )
       return false;
     const r = el.getBoundingClientRect();
+    // The closed menu drawer sits completely left of the screen.
+    if (r.right <= 0 || r.left >= window.innerWidth) return false;
     return r.width > 1 && r.height > 1;
   };
   const selectorOf = (el) => {
@@ -85,8 +99,27 @@ function measure() {
       'a[href], button, input:not([type=hidden]), select, textarea, [role="button"]'
     ),
   ].filter(visible);
+  // The tap area: the element's box, or a larger invisible ::after box
+  // (absolute, with negative insets) that some links use as hit area.
+  const hitBox = (el) => {
+    const r = el.getBoundingClientRect();
+    const after = getComputedStyle(el, '::after');
+    if (after.content === 'none' || after.position !== 'absolute') return r;
+    const inset = (side) => parseFloat(after[side]) || 0;
+    const box = {
+      left: r.left + inset('left'),
+      right: r.right - inset('right'),
+      top: r.top + inset('top'),
+      bottom: r.bottom - inset('bottom'),
+    };
+    return {
+      ...box,
+      width: Math.max(r.width, box.right - box.left),
+      height: Math.max(r.height, box.bottom - box.top),
+    };
+  };
   const smallTargets = targets
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    .map((el) => ({ el, r: hitBox(el) }))
     .filter(({ r }) => r.width < 44 || r.height < 44)
     .slice(0, 60)
     .map(({ el, r }) => ({
@@ -271,18 +304,16 @@ async function main() {
         prepare: async (page) => {
           // Skip the browser's own required check, so the server answers
           // with its error. Empty input is refused, nothing is saved.
-          await page
-            .locator('form')
-            .first()
-            .evaluate((form) => {
-              form.noValidate = true;
-            });
-          await page.locator('button[type="submit"]').click();
+          // The Join us form is the one in <main>; the login dialog has its own.
+          const form = page.locator('main form').first();
+          await form.evaluate((element) => {
+            element.noValidate = true;
+          });
+          await form.locator('button[type="submit"]').click();
           await page.waitForTimeout(800);
-          const alert = page
-            .locator('[role="alert"], .Toastify__toast')
-            .first();
-          if ((await alert.count()) > 0) await alert.scrollIntoViewIfNeeded();
+          // Scroll to the first marked field (not to Next's route announcer).
+          const marked = page.locator('main [aria-invalid="true"]').first();
+          if ((await marked.count()) > 0) await marked.scrollIntoViewIfNeeded();
         },
       });
     }

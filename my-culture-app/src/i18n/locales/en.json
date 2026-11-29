@@ -107,6 +107,27 @@
         "title": "Welcome Aboard",
         "description": "Get access to your dashboard and start issuing certificates"
       }
+    },
+    "errors": {
+      "checkFields": "Please check the marked fields.",
+      "duplicateEmail": "An organisation with this email address is already registered.",
+      "tooMany": "Too many attempts. Please wait a few minutes and try again.",
+      "logoTooLarge": "The logo is too large (10 MB at most).",
+      "generic": "Something went wrong. Please try again.",
+      "invalid": "Please check this entry.",
+      "fields": {
+        "organizationName": "Please enter the organisation's name (at least 2 characters).",
+        "organizationType": "Please choose the type of organisation.",
+        "description": "Please describe your organisation (at least 10 characters).",
+        "street": "Please enter street and house number.",
+        "postalCode": "Please enter a valid postal code (3 to 10 characters).",
+        "city": "Please enter the city.",
+        "email": "Please enter a valid email address.",
+        "website": "Please enter a full web address, e.g. https://example.org.",
+        "establishedYear": "Please enter a founding year between 1800 and now.",
+        "adminName": "Please enter the admin's name.",
+        "adminEmail": "Please enter a valid email address for the admin."
+      }
     }
   },
   "organizations": {

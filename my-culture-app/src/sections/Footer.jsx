@@ -31,7 +31,7 @@ const Footer = () => {
               </div>
               <a
                 href="mailto:info@culture-academy.org"
-                className="text-lg hover:text-primary block font-semibold"
+                className="text-lg hover:text-primary block font-semibold relative after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']"
               >
                 info@culture-academy.org
               </a>
@@ -51,18 +51,19 @@ const Footer = () => {
               <p className="text-lg font-bold text-primary">
                 {t('footer.socialMedia')}
               </p>
+              {/* Icons are 24px; an invisible ::after makes each tap area 44px. */}
               <div className="flex justify-center md:justify-start gap-4 mt-2 text-2xl">
                 <a
                   href="https://facebook.com"
                   aria-label="Facebook"
-                  className="hover:text-primary"
+                  className="hover:text-primary relative after:absolute after:-inset-2.5 after:content-['']"
                 >
                   <FaFacebook />
                 </a>
                 <a
                   href="https://instagram.com"
                   aria-label="Instagram"
-                  className="hover:text-primary"
+                  className="hover:text-primary relative after:absolute after:-inset-2.5 after:content-['']"
                 >
                   <FaInstagram />
                 </a>
@@ -84,10 +85,16 @@ const Footer = () => {
             </div>
 
             <nav className="flex justify-center md:justify-start gap-4 mt-4 md:mt-0">
-              <Link to="/impressum" className="hover:text-primary font-bold">
+              <Link
+                to="/impressum"
+                className="hover:text-primary font-bold relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+              >
                 {t('footer.imprint')}
               </Link>
-              <Link to="/datenschutz" className="hover:text-primary font-bold">
+              <Link
+                to="/datenschutz"
+                className="hover:text-primary font-bold relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+              >
                 {t('footer.privacy')}
               </Link>
             </nav>
