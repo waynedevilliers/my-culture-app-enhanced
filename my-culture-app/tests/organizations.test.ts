@@ -14,7 +14,14 @@ const db = vi.hoisted(() => ({
     delete: vi.fn(),
   },
   image: { findUnique: vi.fn(), create: vi.fn() },
-  user: { findUnique: vi.fn() },
+  user: { findUnique: vi.fn(), updateMany: vi.fn() },
+  // Interactive transactions get the same mock as their client; batched
+  // ones run their (already started) queries.
+  $transaction: vi.fn(async (work: unknown) =>
+    typeof work === 'function'
+      ? (work as (tx: unknown) => unknown)(db)
+      : Promise.all(work as unknown[])
+  ),
 }));
 vi.mock('@/lib/prisma', () => ({ prisma: db }));
 
@@ -378,6 +385,12 @@ describe('DELETE /api/organizations/:id', () => {
     );
     expect(res.status).toBe(200);
     expect(db.organization.delete).toHaveBeenCalledWith({ where: { id: 1 } });
+    // Its admins lose the ADMIN role in the same transaction.
+    expect(db.user.updateMany).toHaveBeenCalledWith({
+      where: { organizationId: 1, role: 'ADMIN' },
+      data: { role: 'USER', organizationId: null },
+    });
+    expect(db.$transaction).toHaveBeenCalledTimes(1);
   });
 
   it('returns 404 when missing', async () => {
@@ -518,6 +531,17 @@ describe('POST /api/organizations/apply', () => {
     const res = await apply(formRequest('/api/organizations/apply', form));
     expect(res.status).toBe(409);
   });
+
+  it('refuses a duplicate email before storing the logo', async () => {
+    db.organization.findUnique.mockResolvedValue({ id: 9 });
+    const form = validForm();
+    form.set('email', 'info@example.com');
+    form.set('logo', new File([new Uint8Array([1])], 'logo.png'));
+    const res = await apply(formRequest('/api/organizations/apply', form));
+    expect(res.status).toBe(409);
+    expect(storage.storeImage).not.toHaveBeenCalled();
+    expect(db.image.create).not.toHaveBeenCalled();
+  });
 });
 
 describe('applications (super admin only)', () => {
@@ -625,6 +649,49 @@ describe('applications (super admin only)', () => {
       emailed: false,
       setPasswordUrl: 'http://localhost:3000/set-password?token=abc',
     });
+  });
+
+  it('with an own admin: approves inside the admin transaction', async () => {
+    db.organization.findUnique.mockResolvedValue(
+      pending({ adminName: 'Ada Admin', adminEmail: 'ada@example.com' })
+    );
+    db.organization.updateMany.mockResolvedValue({ count: 1 });
+    // The approval must be handed to the admin assignment, not run before it.
+    admins.assignOrganizationAdmin.mockImplementation(
+      async (_req, _org, _admin, alongside) => {
+        expect(db.organization.updateMany).not.toHaveBeenCalled();
+        await alongside(db);
+        return { userId: 9, email: 'ada@example.com', emailed: true };
+      }
+    );
+
+    const res = await approveRequest();
+
+    expect(res.status).toBe(200);
+    expect(db.organization.updateMany).toHaveBeenCalledTimes(1);
+    expect(db.organization.updateMany.mock.calls[0][0].data).toMatchObject({
+      approvalStatus: 'approved',
+      published: true,
+    });
+  });
+
+  it('with an own admin: 409 and no admin when decided in the meantime', async () => {
+    db.organization.findUnique.mockResolvedValue(
+      pending({ adminName: 'Ada Admin', adminEmail: 'ada@example.com' })
+    );
+    db.organization.updateMany.mockResolvedValue({ count: 0 });
+    let committed = false;
+    admins.assignOrganizationAdmin.mockImplementation(
+      async (_req, _org, _admin, alongside) => {
+        await alongside(db); // throws, so the transaction rolls back
+        committed = true;
+      }
+    );
+
+    const res = await approveRequest();
+
+    expect(res.status).toBe(409);
+    expect(committed).toBe(false);
   });
 
   it('refuses before approving when the admin email is taken', async () => {
