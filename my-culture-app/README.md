@@ -99,6 +99,26 @@ to the route handler. Routes that only admins use are listed in
 `/api/organizations`) check the role in the handler with `requireRole` from
 `src/lib/authz.ts`. Every handler that changes data calls `requireRole` first.
 
+## Coming-soon mode
+
+Before launch, production shows nothing but a holding page. With
+`COMING_SOON=true` (set in Vercel for **Production only**):
+
+- every page is answered with the holding page `/coming-soon` (grow logo,
+  a short note, the contact email, links to Impressum and Datenschutz); the
+  address stays the same and no site content is sent
+- `/impressum` and `/datenschutz` stay reachable
+- the API answers 503, so no data can be read and no form sent
+- `robots.txt` disallows everything and every response carries
+  `X-Robots-Tag: noindex, nofollow`
+
+The site is used on preview deployments (behind Vercel's login) and
+locally, where the variable is unset. Because `APP_URL` is set for
+Production only, links created on a preview (certificates, set password)
+point to that preview. To launch, remove the variable in Vercel and
+redeploy; without it, `/coming-soon` is a 404. Code: `src/lib/site-mode.ts`,
+`src/proxy.ts`, `src/app/coming-soon/`, `src/app/robots.ts`.
+
 ## Security headers and rate limits
 
 Every response carries security headers (`src/lib/security-headers.ts`,
