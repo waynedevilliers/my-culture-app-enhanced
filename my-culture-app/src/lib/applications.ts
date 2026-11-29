@@ -15,6 +15,8 @@ import {
 } from './organization-admins';
 import { approvalMail, rejectionMail } from './organization-emails';
 
+class AlreadyDecided extends Error {}
+
 export async function decideApplication(
   req: Request,
   rawId: string,
@@ -66,18 +68,37 @@ export async function decideApplication(
             published: false,
           };
 
-    const { count } = await prisma.organization.updateMany({
-      where: { id: id.data, approvalStatus: 'pending' },
-      data,
-    });
-    if (count === 0) return conflict('Application was already decided');
+    // The status check is part of the update, so an application is decided
+    // only once. With an admin, approval and admin account are saved in one
+    // transaction: the organisation is never published without its admin.
+    const decide = async (db: Pick<typeof prisma, 'organization'>) => {
+      const { count } = await db.organization.updateMany({
+        where: { id: id.data, approvalStatus: 'pending' },
+        data,
+      });
+      if (count === 0) throw new AlreadyDecided();
+    };
 
     let admin: AssignedAdmin | undefined;
-    if (hasAdmin) {
-      admin = await assignOrganizationAdmin(req, application, {
-        name: application.adminName || application.name,
-        email: application.adminEmail!,
-      });
+    try {
+      if (hasAdmin) {
+        admin = await assignOrganizationAdmin(
+          req,
+          application,
+          {
+            name: application.adminName || application.name,
+            email: application.adminEmail!,
+          },
+          decide
+        );
+      } else {
+        await decide(prisma);
+      }
+    } catch (error) {
+      if (error instanceof AlreadyDecided) {
+        return conflict('Application was already decided');
+      }
+      throw error;
     }
 
     // Tell the organisation (its own email, else the admin's).

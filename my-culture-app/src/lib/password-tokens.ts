@@ -12,10 +12,14 @@ export const hashToken = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 
 /** Create a new token for the user; earlier unused tokens stop working. */
-export async function createPasswordToken(userId: number): Promise<string> {
+/** `db` lets a caller create the token inside its own transaction. */
+export async function createPasswordToken(
+  userId: number,
+  db: Pick<typeof prisma, 'passwordToken'> = prisma
+): Promise<string> {
   const token = randomBytes(32).toString('base64url');
-  await prisma.passwordToken.deleteMany({ where: { userId, usedAt: null } });
-  await prisma.passwordToken.create({
+  await db.passwordToken.deleteMany({ where: { userId, usedAt: null } });
+  await db.passwordToken.create({
     data: {
       userId,
       tokenHash: hashToken(token),
