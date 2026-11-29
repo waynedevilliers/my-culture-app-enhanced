@@ -13,6 +13,7 @@ import {
   FaCertificate,
   FaUsers,
   FaCalendar,
+  FaBuilding,
 } from 'react-icons/fa6';
 import axios from 'axios';
 
@@ -121,7 +122,10 @@ const OrganizationDetails = () => {
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
                   <div className="text-center text-gray-500">
-                    <div className="text-6xl mb-4">🏢</div>
+                    <FaBuilding
+                      className="text-6xl mb-4 mx-auto"
+                      aria-hidden="true"
+                    />
                     <div className="text-lg font-medium">
                       {organization.name}
                     </div>

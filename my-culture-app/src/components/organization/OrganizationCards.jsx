@@ -1,7 +1,12 @@
 'use client';
 
 import { Link } from '@/lib/router';
-import { FaLocationDot, FaCalendar, FaArrowRight } from 'react-icons/fa6';
+import {
+  FaLocationDot,
+  FaCalendar,
+  FaArrowRight,
+  FaBuilding,
+} from 'react-icons/fa6';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
@@ -29,13 +34,11 @@ function OrganizationCard({ organization, index = 0 }) {
             ) : (
               <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
                 <div className="text-center text-gray-500">
-                  <div
-                    className="text-4xl mb-2"
+                  <FaBuilding
+                    className="text-4xl mb-2 mx-auto"
                     role="img"
                     aria-label="Building"
-                  >
-                    🏢
-                  </div>
+                  />
                   <div className="text-sm font-medium">{organization.name}</div>
                 </div>
               </div>
