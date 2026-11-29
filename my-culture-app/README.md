@@ -294,8 +294,8 @@ has notes and screenshots in `docs/`.
 | #39 | Old backend and frontend moved into `legacy/`; their Vercel projects disconnected from the repo | |
 | #38 | No page is wider than the screen: heading spacing on the start page, hyphenation on Join us; an e2e test checks every public page | `docs/overflow/` |
 | #37 | Sticky navbar: the big logo sits centred above the menu, and a small logo slides in on the left once it scrolls away | `docs/navbar/` |
-| #36 | Official Impressum and Datenschutzerklärung of Culture Academy e. V.; the old `/privacy` redirects (308) to `/datenschutz` | `docs/legal-pages/` |
-| #35 | Impressum and Datenschutz split into two pages on the light background; favicon and touch icon made from the grow logo | `docs/legal-pages/` |
+| #36 | Official Impressum and Datenschutzerklärung of Culture Academy e. V.; both on the light page background; the old `/privacy` redirects (308) to `/datenschutz` | `docs/legal-pages/` |
+| #35 | Impressum and Datenschutz split into two pages; favicon and touch icon made from the grow logo | `docs/legal-pages/` |
 
 Open points: the Datenschutzerklärung still describes Usercentrics, a
 contact form and eCommerce, and does not yet mention Vercel, Neon, Blob or
