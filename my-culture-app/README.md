@@ -12,18 +12,19 @@ here depends on them.
 | Database schema (Prisma, PostgreSQL) | Done: `prisma/schema.prisma` |
 | Admin login (`POST /api/auth/login`), current admin (`GET /api/auth/me`) | Done |
 | Health check (`GET /api/health`) | Done |
-| All pages and the dashboard (moved from `my-culture-frontend`) | Done, pixel-identical to the old app |
+| All pages and the dashboard (moved from `my-culture-frontend`) | Done; since then changed on purpose: sticky navbar, Impressum and Datenschutz pages, mobile overflow fixes |
 | Organisations: public list and detail, Join us applications, dashboard list/create/edit/delete, applications approve/reject | Done |
 | Image upload (`POST /api/file/upload`): Vercel Blob in production, `public/uploads` locally | Done |
 | Users (`/api/users`): list (scoped for organisation admins), super admin edit and delete, own profile and password (`/api/users/update`) | Done |
-| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
+| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `legacy/my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
 | Newsletter API | Not moved yet: those pages show "Request failed with status code 404" until their routes exist |
 
 The pages were moved without changing markup, classes or CSS: Tailwind 3 +
-DaisyUI 4 with the same `myCulture` theme. Old and new were compared with
-full-page screenshots at 1440x900 and 375x667 on 9 pages (public pages,
-dashboard, event and newsletter editors): no pixel differs.
+DaisyUI 4 with the same `myCulture` theme. At the time of the move, old and
+new were compared with full-page screenshots at 1440x900 and 375x667 on 9
+pages, and no pixel differed. Later design changes are documented with
+screenshots in `docs/`.
 
 ## Who can log in
 
@@ -151,6 +152,13 @@ used. Without `--accept-data-loss`, a schema
 change that would delete data stops the build and the live version keeps
 running; such a change needs a deliberate manual step.
 
+Environment variables on the Vercel project: `DATABASE_URL`, `JWT_SECRET`,
+`BLOB_READ_WRITE_TOKEN` and `EMAIL_PASS` are stored as Sensitive (they cannot
+be read back; take the database connection string from the Neon console when
+a script needs it). `APP_URL` is set for production only, so previews use
+their own address in links. `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`,
+`EMAIL_USER` and `EMAIL_FROM` complete the email setup.
+
 ## Setup
 
 ```bash
@@ -269,8 +277,27 @@ pinned through `overrides` in `package.json`.
 - `/test-join-us` (a leftover test page) was not moved.
 - Unused components that no page rendered (gallery, images, subscriber
   list, event map and list, three landing sections) were not kept; they are
-  still in `my-culture-frontend`.
+  still in `legacy/my-culture-frontend`.
 - Fixed while adding CI: a third missing icon (`EmptyState`), and
   accessibility: labels for icon-only links and buttons, the menu toggle and
   the organisation type select; the mobile menu list holds only list items.
   Screenshots before and after are identical.
+
+## Changes after the move
+
+Deliberate changes since the pages were moved, newest first. Each UI change
+has notes and screenshots in `docs/`.
+
+| PR | Change | Docs |
+| --- | --- | --- |
+| #40 | `npm run seed:demo`: six demo organisations with images and certificates (see Setup) | `docs/demo-content/` |
+| #39 | Old backend and frontend moved into `legacy/`; their Vercel projects disconnected from the repo | |
+| #38 | No page is wider than the screen: heading spacing on the start page, hyphenation on Join us; an e2e test checks every public page | `docs/overflow/` |
+| #37 | Sticky navbar: the big logo sits centred above the menu, and a small logo slides in on the left once it scrolls away | `docs/navbar/` |
+| #36 | Official Impressum and Datenschutzerklärung of Culture Academy e. V.; both on the light page background; the old `/privacy` redirects (308) to `/datenschutz` | `docs/legal-pages/` |
+| #35 | Impressum and Datenschutz split into two pages; favicon and touch icon made from the grow logo | `docs/legal-pages/` |
+
+Open points: the Datenschutzerklärung still describes Usercentrics, a
+contact form and eCommerce, and does not yet mention Vercel, Neon, Blob or
+browser storage, so it needs the owner's review. Email needs working SMTP
+credentials. The newsletter API is not moved yet.
