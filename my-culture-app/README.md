@@ -18,7 +18,8 @@ here depends on them.
 | Users (`/api/users`): list (scoped for organisation admins), super admin edit and delete, own profile and password (`/api/users/update`) | Done |
 | Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `legacy/my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
-| Newsletter API | Not moved yet: those pages show "Request failed with status code 404" until their routes exist |
+| Newsletter: footer sign-up with double opt-in, confirm and unsubscribe pages, dashboard newsletters (list, create, edit, delete) and subscribers (super admins only) | Done |
+| Newsletter sending | Next step: the "senden" button is disabled until then |
 
 The pages were moved without changing markup, classes or CSS: Tailwind 3 +
 DaisyUI 4 with the same `myCulture` theme. At the time of the move, old and
@@ -129,6 +130,29 @@ Images are checked by their content (PNG, JPEG or WebP, at most 10 MB), not by
 the name or type the browser sends, and stored under a random name. In
 production `BLOB_READ_WRITE_TOKEN` (Vercel Blob) is required; without it
 uploads are refused instead of being written to the server's disk.
+
+## Newsletter
+
+- **Sign-up** (footer of every public page, `POST /api/newsletter/subscribe`):
+  the address is stored unconfirmed and gets an email with a confirmation
+  link (double opt-in). The answer is the same for new, unconfirmed and
+  already confirmed addresses, so nobody can find out who subscribes. One
+  confirmation email per address every 10 minutes; a hidden honeypot field
+  stops simple bots.
+- **Confirm** (`/newsletter/confirm/<token>`) and **unsubscribe**
+  (`/newsletter/unsubscribe/<token>`): the page has a button that sends the
+  POST, so mail scanners that open links do not confirm or unsubscribe
+  anyone. The token is 24 random bytes, never built from the id or the
+  email. Links are valid 7 days; unconfirmed sign-ups are then deleted.
+  Unsubscribing deletes the address.
+- **Dashboard** (super admins only; organisation admins do not see the
+  menu): newsletters are written in the editor and stored as editor blocks
+  (for editing) and as sanitised HTML (for the email: no scripts, event
+  handlers, iframes or `data:` URLs). Subscribers can be searched and
+  deleted.
+- **Sending** follows in its own pull request.
+- The Datenschutzerklärung needs a newsletter section before launch; that
+  text is for the owner to approve.
 
 ## Certificate design
 

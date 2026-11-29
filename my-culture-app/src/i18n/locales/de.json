@@ -153,7 +153,18 @@
     "socialMedia": "Folgen Sie uns in den sozialen Medien:",
     "copyright": "Alle Rechte vorbehalten.",
     "imprint": "Impressum",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "newsletter": {
+      "title": "Newsletter",
+      "label": "E-Mail-Adresse für den Newsletter",
+      "placeholder": "Ihre E-Mail-Adresse",
+      "submit": "Anmelden",
+      "consent": "Sie erhalten eine E-Mail zur Bestätigung. Abmelden können Sie sich jederzeit über den Link in jedem Newsletter. Mehr dazu in der",
+      "privacyLink": "Datenschutzerklärung",
+      "success": "Danke! Bitte bestätigen Sie die Anmeldung über den Link in der E-Mail, die wir Ihnen gerade geschickt haben.",
+      "invalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "error": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es später noch einmal."
+    }
   },
   "login": {
     "title": "Anmelden",
@@ -445,6 +456,26 @@
       "cancel": "Abbrechen",
       "button": "Admin",
       "address": "Adresse"
+    },
+    "newsletter": {
+      "fetchError": "Fehler beim Laden der Newsletter",
+      "loadError": "Der Newsletter konnte nicht geladen werden.",
+      "created": "Newsletter erfolgreich erstellt.",
+      "updated": "Newsletter gespeichert.",
+      "saveError": "Der Newsletter konnte nicht gespeichert werden.",
+      "deleted": "Newsletter gelöscht.",
+      "deleteError": "Der Newsletter konnte nicht gelöscht werden.",
+      "sendingSoon": "Der Versand folgt in einem nächsten Schritt."
+    },
+    "subscribers": {
+      "fetchError": "Fehler beim Laden der Abonnenten",
+      "deleted": "Abonnent gelöscht.",
+      "deleteError": "Der Abonnent konnte nicht gelöscht werden.",
+      "status": "Status",
+      "signedUp": "Angemeldet am",
+      "confirmed": "bestätigt",
+      "pending": "unbestätigt",
+      "confirmedCount": "Bestätigte Abonnenten: {{count}}"
     }
   },
   "emailVerification": {
@@ -478,5 +509,17 @@
     "mismatch": "Passwörter stimmen nicht überein.",
     "error": "Das Passwort konnte nicht gespeichert werden.",
     "missingToken": "Dieser Link ist unvollständig. Bitte verwenden Sie den Link aus Ihrer E-Mail."
+  },
+  "newsletter": {
+    "confirmTitle": "Newsletter-Anmeldung bestätigen",
+    "confirmIntro": "Klicken Sie auf den Button, um Ihre Anmeldung zum grow-Newsletter zu bestätigen.",
+    "confirmButton": "Anmeldung bestätigen",
+    "confirmed": "Vielen Dank! Ihre Anmeldung ist bestätigt.",
+    "unsubscribeTitle": "Vom Newsletter abmelden",
+    "unsubscribeIntro": "Klicken Sie auf den Button, um sich abzumelden. Ihre E-Mail-Adresse wird dabei gelöscht.",
+    "unsubscribeButton": "Abmelden",
+    "unsubscribed": "Sie sind abgemeldet. Ihre E-Mail-Adresse wurde gelöscht.",
+    "invalidLink": "Dieser Link ist nicht mehr gültig. Bitte melden Sie sich unten auf der Seite erneut an.",
+    "error": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal."
   }
 }

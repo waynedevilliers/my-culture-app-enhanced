@@ -2,106 +2,87 @@
 
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from '@/lib/router';
+
+const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
+const authHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem('token')}`,
+});
 
 const NewsletterList = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const [newsletters, setNewsletters] = useState([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
   const [hasPreviousPage, setHasPreviousPage] = useState(false);
+  const [search, setSearch] = useState('');
   const pageNumbers = [...Array(pages + 1).keys()].slice(1);
 
-  const fetchNewsletters = () => {
+  const fetchNewsletters = useCallback(() => {
     axios
-      .get(
-        (process.env.NEXT_PUBLIC_BACKEND ?? '') +
-          '/api/newsletters?page=' +
-          page,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      )
+      .get(`${API}/api/newsletters`, {
+        params: { page, search },
+        headers: authHeaders(),
+      })
       .then(({ data }) => {
         setNewsletters(data.results);
-        setPages(data.totalPages);
+        setPages(Math.max(1, data.totalPages));
         setHasNextPage(data.hasNextPage);
         setHasPreviousPage(data.hasPreviousPage);
       })
       .catch(() => {
         setNewsletters([]);
-        setPage(1);
         setPages(1);
         setHasNextPage(false);
         setHasPreviousPage(false);
-        toast.error('Error fetching newsletters');
+        toast.error(t('admin.newsletter.fetchError'));
       });
+  }, [page, search, t]);
+
+  useEffect(() => {
+    fetchNewsletters();
+  }, [fetchNewsletters]);
+
+  const handleSearch = (e) => {
+    setSearch(e.target.value);
+    setPage(1);
   };
 
   const handleDelete = async (newsletter) => {
-    const payload = {
-      url:
-        (process.env.NEXT_PUBLIC_BACKEND ?? '') +
-        '/api/newsletters/' +
-        newsletter.id,
-      config: {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      },
-    };
-
-    await axios
-      .delete(payload.url, payload.config)
-      .then(() => {
-        toast.success('Newsletter deleted');
-        void fetchNewsletters();
-      })
-      .catch((error) => {
-        toast.error('Error deleting newsletter', error);
+    if (
+      !window.confirm(
+        t('admin.messages.confirmDelete', { name: newsletter.subject })
+      )
+    ) {
+      return;
+    }
+    try {
+      await axios.delete(`${API}/api/newsletters/${newsletter.id}`, {
+        headers: authHeaders(),
       });
+      toast.success(t('admin.newsletter.deleted'));
+      fetchNewsletters();
+    } catch {
+      toast.error(t('admin.newsletter.deleteError'));
+    }
   };
-
-  const handleSend = async (newsletter) => {
-    const payload = {
-      url: (process.env.NEXT_PUBLIC_BACKEND ?? '') + '/api/newsletters/send',
-      data: {
-        subject: newsletter.subject,
-        content: newsletter.content,
-      },
-      config: {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      },
-    };
-
-    await axios
-      .post(payload.url, payload.data, payload.config)
-      .then(() => {
-        toast.success('Newsletter successfully sent');
-        void fetchNewsletters();
-      })
-      .catch((error) => {
-        toast.error('Error sending newsletter', error);
-      });
-  };
-
-  useEffect(() => {
-    void fetchNewsletters();
-  }, []);
-
-  useEffect(() => {
-    void fetchNewsletters();
-  }, [page]);
 
   return (
     <div className="overflow-x-auto flex flex-col max-w-screen-xl w-full justify-center items-center gap-4">
       <label className="input input-bordered flex items-center gap-2 w-full">
         {' '}
-        Search <input type="search" className="grow" placeholder="..." />
+        Search{' '}
+        <input
+          type="search"
+          className="grow"
+          placeholder="..."
+          value={search}
+          onChange={handleSearch}
+        />
       </label>
 
       <table className="table table-xs table-zebra mb-4">
@@ -130,16 +111,21 @@ const NewsletterList = () => {
                 <th>
                   <button
                     className="btn btn-ghost btn-xs hover:bg-transparent hover:text-primary transform duration-300 transition-colors"
+                    onClick={() =>
+                      navigate(`/dashboard/newsletter/${newsletter.id}`)
+                    }
                     type="button"
                   >
                     bearbeiten
                   </button>
                 </th>
                 <th>
+                  {/* Sending follows in the next step. */}
                   <button
                     className="btn btn-ghost btn-xs hover:bg-transparent hover:text-primary transform duration-300 transition-colors"
-                    onClick={() => handleSend(newsletter)}
                     type="button"
+                    disabled
+                    title={t('admin.newsletter.sendingSoon')}
                   >
                     senden
                   </button>

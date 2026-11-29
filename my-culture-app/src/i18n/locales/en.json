@@ -153,7 +153,18 @@
     "socialMedia": "Follow us on social media:",
     "copyright": "All rights reserved.",
     "imprint": "Imprint",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "newsletter": {
+      "title": "Newsletter",
+      "label": "Email address for the newsletter",
+      "placeholder": "Your email address",
+      "submit": "Sign up",
+      "consent": "You will receive an email to confirm. You can unsubscribe at any time with the link in every newsletter. More in our",
+      "privacyLink": "Privacy Policy",
+      "success": "Thank you! Please confirm your subscription with the link in the email we have just sent you.",
+      "invalid": "Please enter a valid email address.",
+      "error": "The sign-up did not work. Please try again later."
+    }
   },
   "login": {
     "title": "Log In",
@@ -445,6 +456,26 @@
       "cancel": "Cancel",
       "button": "Admin",
       "address": "Address"
+    },
+    "newsletter": {
+      "fetchError": "Error fetching newsletters",
+      "loadError": "The newsletter could not be loaded.",
+      "created": "Newsletter created.",
+      "updated": "Newsletter saved.",
+      "saveError": "The newsletter could not be saved.",
+      "deleted": "Newsletter deleted.",
+      "deleteError": "The newsletter could not be deleted.",
+      "sendingSoon": "Sending follows in a next step."
+    },
+    "subscribers": {
+      "fetchError": "Error fetching subscribers",
+      "deleted": "Subscriber deleted.",
+      "deleteError": "The subscriber could not be deleted.",
+      "status": "Status",
+      "signedUp": "Signed up",
+      "confirmed": "confirmed",
+      "pending": "not confirmed",
+      "confirmedCount": "Confirmed subscribers: {{count}}"
     }
   },
   "emailVerification": {
@@ -478,5 +509,17 @@
     "mismatch": "Passwords do not match.",
     "error": "The password could not be saved.",
     "missingToken": "This link is incomplete. Please use the link from your email."
+  },
+  "newsletter": {
+    "confirmTitle": "Confirm your newsletter subscription",
+    "confirmIntro": "Click the button to confirm your subscription to the grow newsletter.",
+    "confirmButton": "Confirm subscription",
+    "confirmed": "Thank you! Your subscription is confirmed.",
+    "unsubscribeTitle": "Unsubscribe from the newsletter",
+    "unsubscribeIntro": "Click the button to unsubscribe. Your email address will be deleted.",
+    "unsubscribeButton": "Unsubscribe",
+    "unsubscribed": "You have been unsubscribed and your email address deleted.",
+    "invalidLink": "This link is no longer valid. Please sign up again at the bottom of the page.",
+    "error": "That did not work. Please try again later."
   }
 }

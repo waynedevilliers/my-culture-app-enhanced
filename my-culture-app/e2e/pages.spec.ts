@@ -48,7 +48,7 @@ test('footer links lead to Impressum and Datenschutz', async ({ page }) => {
     page.getByRole('heading', { name: 'Hinweis zur verantwortlichen Stelle' })
   ).toBeVisible();
 
-  await footer.getByRole('link', { name: 'Datenschutz' }).click();
+  await footer.getByRole('link', { name: 'Datenschutz', exact: true }).click();
   await expect(page).toHaveURL(/\/datenschutz$/);
 });
 
