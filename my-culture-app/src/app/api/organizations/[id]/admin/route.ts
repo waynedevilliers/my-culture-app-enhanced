@@ -54,12 +54,19 @@ export async function POST(req: Request, context: Context) {
     );
     if (problem) return conflict(problem);
 
-    // Keep the organisation's record of its admin in step.
-    await prisma.organization.update({
-      where: { id: organization.id },
-      data: { adminName: parsed.data.name, adminEmail: parsed.data.email },
-    });
-    const admin = await assignOrganizationAdmin(req, organization, parsed.data);
+    // The organisation's record of its admin is saved in the same
+    // transaction as the admin account.
+    const admin = await assignOrganizationAdmin(
+      req,
+      organization,
+      parsed.data,
+      async (tx) => {
+        await tx.organization.update({
+          where: { id: organization.id },
+          data: { adminName: parsed.data.name, adminEmail: parsed.data.email },
+        });
+      }
+    );
 
     return NextResponse.json(
       successResponse({

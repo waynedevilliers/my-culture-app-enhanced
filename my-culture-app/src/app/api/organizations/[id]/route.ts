@@ -122,7 +122,15 @@ export async function DELETE(req: Request, context: Context) {
   if (!id.success) return notFound('Organization not found');
 
   try {
-    await prisma.organization.delete({ where: { id: id.data } });
+    // Its admins lose dashboard access together with the organisation;
+    // otherwise they would keep the ADMIN role with no organisation.
+    await prisma.$transaction([
+      prisma.user.updateMany({
+        where: { organizationId: id.data, role: 'ADMIN' },
+        data: { role: 'USER', organizationId: null },
+      }),
+      prisma.organization.delete({ where: { id: id.data } }),
+    ]);
     return NextResponse.json({
       message: `Entry with id ${id.data} was deleted successfully`,
     });

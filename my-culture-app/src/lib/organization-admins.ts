@@ -3,6 +3,7 @@
 // one-time link to set a password.
 
 import { randomBytes } from 'crypto';
+import type { Prisma } from '@prisma/client';
 import { prisma } from './prisma';
 import { hashPassword } from './auth';
 import { sendMail } from './email';
@@ -54,15 +55,22 @@ export interface AssignedAdmin {
  * Make `email` the admin of the organisation, replacing earlier admins of
  * that organisation (they lose dashboard access). Call adminEmailConflict
  * first.
+ *
+ * `alongside` runs in the same transaction, before the account changes, so
+ * a related change to the organisation (approval, admin details) is saved
+ * together with the admin or not at all. The email goes out only after the
+ * transaction has been committed.
  */
 export async function assignOrganizationAdmin(
   req: Request,
   organization: { id: number; name: string },
-  admin: { name: string; email: string }
+  admin: { name: string; email: string },
+  alongside?: (tx: Prisma.TransactionClient) => Promise<void>
 ): Promise<AssignedAdmin> {
   const { firstName, lastName } = splitName(admin.name);
 
-  const user = await prisma.$transaction(async (tx) => {
+  const { user, token } = await prisma.$transaction(async (tx) => {
+    if (alongside) await alongside(tx);
     const existing = await tx.user.findUnique({
       where: { email: admin.email },
     });
@@ -90,10 +98,9 @@ export async function assignOrganizationAdmin(
       },
       data: { role: 'USER', organizationId: null },
     });
-    return saved;
+    return { user: saved, token: await createPasswordToken(saved.id, tx) };
   });
 
-  const token = await createPasswordToken(user.id);
   const link = setPasswordUrl(req, token);
   const emailed = await sendMail(
     setPasswordMail(user.email, organization.name, link)
