@@ -165,6 +165,16 @@ npm run dev                     # http://localhost:3000
 The seed can be run more than once without creating duplicates, and never
 changes an existing admin's password.
 
+### Demo content
+
+To see the pages with content, `npm run seed:demo` adds six published
+organisations with images (served from `public/demo/`), each with one
+certificate. Running it again skips what is already there.
+`npm run seed:demo -- --remove` deletes all of it again; remove it before
+the site goes live. All names are fictional and all emails use the reserved
+`.example` and `example.com` domains, so no real inbox is reached. Data and
+screenshots: `src/lib/seed/demo.ts`, `docs/demo-content/`.
+
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs these on every pull request and on
