@@ -465,7 +465,15 @@
       "saveError": "Der Newsletter konnte nicht gespeichert werden.",
       "deleted": "Newsletter gelöscht.",
       "deleteError": "Der Newsletter konnte nicht gelöscht werden.",
-      "sendingSoon": "Der Versand folgt in einem nächsten Schritt."
+      "sendingSoon": "Der Versand folgt in einem nächsten Schritt.",
+      "switchLabel": "Newsletter auf der Website",
+      "on": "An",
+      "off": "Aus",
+      "switchHint": "Aus: Das Anmeldeformular ist ausgeblendet und neue Anmeldungen werden abgelehnt. Abmelden bleibt möglich; Abonnenten und Newsletter bleiben gespeichert.",
+      "switchedOn": "Newsletter eingeschaltet.",
+      "switchedOff": "Newsletter ausgeschaltet.",
+      "switchError": "Die Einstellung konnte nicht gespeichert werden.",
+      "switchLoadError": "Die Einstellung konnte nicht geladen werden."
     },
     "subscribers": {
       "fetchError": "Fehler beim Laden der Abonnenten",
@@ -520,6 +528,7 @@
     "unsubscribeButton": "Abmelden",
     "unsubscribed": "Sie sind abgemeldet. Ihre E-Mail-Adresse wurde gelöscht.",
     "invalidLink": "Dieser Link ist nicht mehr gültig. Bitte melden Sie sich unten auf der Seite erneut an.",
-    "error": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal."
+    "error": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
+    "disabled": "Der Newsletter ist zurzeit nicht verfügbar."
   }
 }

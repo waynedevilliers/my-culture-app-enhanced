@@ -465,7 +465,15 @@
       "saveError": "The newsletter could not be saved.",
       "deleted": "Newsletter deleted.",
       "deleteError": "The newsletter could not be deleted.",
-      "sendingSoon": "Sending follows in a next step."
+      "sendingSoon": "Sending follows in a next step.",
+      "switchLabel": "Newsletter on the website",
+      "on": "On",
+      "off": "Off",
+      "switchHint": "Off: the sign-up form is hidden and new sign-ups are refused. Unsubscribing keeps working; subscribers and newsletters are kept.",
+      "switchedOn": "Newsletter switched on.",
+      "switchedOff": "Newsletter switched off.",
+      "switchError": "The setting could not be saved.",
+      "switchLoadError": "The setting could not be loaded."
     },
     "subscribers": {
       "fetchError": "Error fetching subscribers",
@@ -520,6 +528,7 @@
     "unsubscribeButton": "Unsubscribe",
     "unsubscribed": "You have been unsubscribed and your email address deleted.",
     "invalidLink": "This link is no longer valid. Please sign up again at the bottom of the page.",
-    "error": "That did not work. Please try again later."
+    "error": "That did not work. Please try again later.",
+    "disabled": "The newsletter is not available at the moment."
   }
 }

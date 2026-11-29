@@ -133,12 +133,17 @@ uploads are refused instead of being written to the server's disk.
 
 ## Newsletter
 
+- **On/off switch** (Dashboard > Newsletter, super admins only). **Off by
+  default.** Off hides the footer form and refuses sign-ups and
+  confirmations; unsubscribing keeps working, and subscribers and newsletters
+  are kept. Stored in the database (`SiteSettings`), so it takes effect at
+  once, without a redeploy.
 - **Sign-up** (footer of every public page, `POST /api/newsletter/subscribe`):
   the address is stored unconfirmed and gets an email with a confirmation
   link (double opt-in). The answer is the same for new, unconfirmed and
   already confirmed addresses, so nobody can find out who subscribes. One
-  confirmation email per address every 10 minutes; a hidden honeypot field
-  stops simple bots.
+  confirmation email per address every 10 minutes, at most 10 sign-ups per
+  address (IP) per hour, and a hidden honeypot field stops simple bots.
 - **Confirm** (`/newsletter/confirm/<token>`) and **unsubscribe**
   (`/newsletter/unsubscribe/<token>`): the page has a button that sends the
   POST, so mail scanners that open links do not confirm or unsubscribe
@@ -200,6 +205,11 @@ schema push uses that direct connection; on other hosts `DATABASE_URL` is
 used. Without `--accept-data-loss`, a schema
 change that would delete data stops the build and the live version keeps
 running; such a change needs a deliberate manual step.
+
+Prisma also counts a new unique constraint as possible data loss, even on an
+empty table. Check that the change is safe (for example that the table is
+empty), then run once with the production `DATABASE_URL`:
+`npx prisma db push --skip-generate --accept-data-loss`, and redeploy.
 
 Environment variables on the Vercel project: `DATABASE_URL`, `JWT_SECRET`,
 `BLOB_READ_WRITE_TOKEN` and `EMAIL_PASS` are stored as Sensitive (they cannot
