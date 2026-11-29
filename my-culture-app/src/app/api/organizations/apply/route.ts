@@ -13,6 +13,7 @@ import {
   serverError,
   validationError,
 } from '@/lib/route-errors';
+import { clientAddress, hitLimit, tooManyRequests } from '@/lib/rate-limit';
 
 const TEXT_FIELDS = [
   'organizationName',
@@ -36,6 +37,9 @@ const TEXT_FIELDS = [
 ] as const;
 
 export async function POST(req: Request) {
+  const wait = await hitLimit('apply', clientAddress(req));
+  if (wait) return tooManyRequests(wait);
+
   let form: FormData;
   try {
     form = await req.formData();

@@ -10,6 +10,13 @@ import {
   extractUserFromHeaders,
 } from '@/lib/api';
 import { LoginSchema } from '@/lib/validation';
+import {
+  blockedFor,
+  clientAddress,
+  hitLimit,
+  resetLimit,
+  tooManyRequests,
+} from '@/lib/rate-limit';
 import type { Role } from '@/lib/types';
 
 const LOGIN_ROLES: readonly Role[] = ['ADMIN', 'SUPER_ADMIN'];
@@ -52,6 +59,14 @@ export async function login(req: Request) {
 
   const { email, password } = validation.data;
 
+  // Only failed attempts count; a successful login clears the account counter.
+  const address = clientAddress(req);
+  const accountKey = `${address}|${email.toLowerCase()}`;
+  const wait =
+    (await blockedFor('loginAccount', accountKey)) ??
+    (await blockedFor('loginAddress', address));
+  if (wait) return tooManyRequests(wait);
+
   try {
     const user = await prisma.user.findUnique({ where: { email } });
 
@@ -63,8 +78,11 @@ export async function login(req: Request) {
     // Same response for unknown email, wrong password and non-admin
     // accounts, so the endpoint does not reveal which accounts exist.
     if (!user || !passwordMatch || !LOGIN_ROLES.includes(user.role)) {
+      await hitLimit('loginAccount', accountKey);
+      await hitLimit('loginAddress', address);
       return INVALID_CREDENTIALS();
     }
+    await resetLimit('loginAccount', accountKey);
 
     const token = generateToken(user);
     const { password: _password, ...userWithoutPassword } = user;

@@ -72,6 +72,22 @@ test('old /privacy link redirects to /datenschutz', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('every response carries the security headers', async ({ request }) => {
+  for (const path of ['/', '/api/health']) {
+    const headers = (await request.get(path)).headers();
+    expect(headers['content-security-policy'], path).toContain(
+      "frame-ancestors 'none'"
+    );
+    expect(headers['x-frame-options'], path).toBe('DENY');
+    expect(headers['x-content-type-options'], path).toBe('nosniff');
+    expect(headers['referrer-policy'], path).toBe(
+      'strict-origin-when-cross-origin'
+    );
+    expect(headers['strict-transport-security'], path).toContain('max-age=');
+    expect(headers['x-powered-by'], path).toBeUndefined();
+  }
+});
+
 test('favicon and touch icon are served', async ({ request }) => {
   for (const path of ['/logo/favicon.ico', '/logo/apple-touch-icon.png']) {
     expect((await request.get(path)).status()).toBe(200);
