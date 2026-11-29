@@ -12,6 +12,7 @@ const db = vi.hoisted(() => ({
     update: vi.fn(),
     deleteMany: vi.fn(),
   },
+  siteSettings: { findUnique: vi.fn(), upsert: vi.fn() },
   newsletter: {
     findUnique: vi.fn(),
     findMany: vi.fn(),
@@ -22,6 +23,12 @@ const db = vi.hoisted(() => ({
   },
 }));
 vi.mock('@/lib/prisma', () => ({ prisma: db }));
+
+const limits = vi.hoisted(() => ({ hitLimit: vi.fn() }));
+vi.mock('@/lib/rate-limit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/rate-limit')>()),
+  hitLimit: limits.hitLimit,
+}));
 
 const smtp = vi.hoisted(() => ({
   sendMail: vi.fn(),
@@ -42,6 +49,8 @@ import { NewsletterSchema, SubscribeSchema } from '@/lib/schemas/newsletter';
 import { POST as subscribe } from '@/app/api/newsletter/subscribe/route';
 import { POST as confirm } from '@/app/api/newsletter/confirm/route';
 import { POST as unsubscribe } from '@/app/api/newsletter/unsubscribe/route';
+import { GET as status } from '@/app/api/newsletter/status/route';
+import { PUT as updateSettings } from '@/app/api/newsletters/settings/route';
 import {
   GET as listNewsletters,
   POST as create,
@@ -78,6 +87,9 @@ beforeEach(() => {
   smtp.createTransport.mockReturnValue({ sendMail: smtp.sendMail });
   smtp.sendMail.mockResolvedValue({});
   db.subscriber.deleteMany.mockResolvedValue({ count: 0 });
+  // Switched on unless a test switches it off.
+  db.siteSettings.findUnique.mockResolvedValue({ newsletterEnabled: true });
+  limits.hitLimit.mockResolvedValue(null);
   for (const [key, value] of Object.entries(SMTP_ENV)) {
     vi.stubEnv(key, value);
   }
@@ -670,5 +682,109 @@ describe('subscribers (super admin)', () => {
       params(4)
     );
     expect(res.status).toBe(404);
+  });
+});
+
+describe('switching the newsletter on and off', () => {
+  const asSuper = asUser('SUPER_ADMIN', 1);
+  const switchOff = () =>
+    db.siteSettings.findUnique.mockResolvedValue({ newsletterEnabled: false });
+
+  it('is off when nothing has been saved yet', async () => {
+    db.siteSettings.findUnique.mockResolvedValue(null);
+    const res = await status();
+    expect(await res.json()).toEqual({ enabled: false });
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('reports the saved state', async () => {
+    expect(await (await status()).json()).toEqual({ enabled: true });
+  });
+
+  it('refuses sign-ups while off, without storing or sending anything', async () => {
+    switchOff();
+    const res = await subscribe(
+      jsonRequest('/api/newsletter/subscribe', 'POST', {
+        email: 'maria@example.com',
+      })
+    );
+    expect(res.status).toBe(410);
+    expect(db.subscriber.create).not.toHaveBeenCalled();
+    expect(db.subscriber.deleteMany).not.toHaveBeenCalled();
+    expect(smtp.sendMail).not.toHaveBeenCalled();
+  });
+
+  it('refuses confirmations while off', async () => {
+    switchOff();
+    const res = await confirm(
+      jsonRequest('/api/newsletter/confirm', 'POST', { token: TOKEN })
+    );
+    expect(res.status).toBe(410);
+    expect(db.subscriber.update).not.toHaveBeenCalled();
+  });
+
+  it('still lets people unsubscribe while off', async () => {
+    switchOff();
+    db.subscriber.deleteMany.mockResolvedValue({ count: 1 });
+    const res = await unsubscribe(
+      jsonRequest('/api/newsletter/unsubscribe', 'POST', { token: TOKEN })
+    );
+    expect(res.status).toBe(200);
+    expect(db.subscriber.deleteMany).toHaveBeenCalledWith({
+      where: { token: TOKEN },
+    });
+  });
+
+  it.each([true, false])('a super admin can set it to %s', async (enabled) => {
+    db.siteSettings.upsert.mockResolvedValue({});
+    const res = await updateSettings(
+      jsonRequest('/api/newsletters/settings', 'PUT', { enabled }, asSuper)
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ enabled });
+    expect(db.siteSettings.upsert).toHaveBeenCalledWith({
+      where: { id: 1 },
+      create: { id: 1, newsletterEnabled: enabled },
+      update: { newsletterEnabled: enabled },
+    });
+  });
+
+  it('an organisation admin cannot switch it', async () => {
+    const res = await updateSettings(
+      jsonRequest(
+        '/api/newsletters/settings',
+        'PUT',
+        { enabled: true },
+        asUser('ADMIN', 2)
+      )
+    );
+    expect(res.status).toBe(403);
+    expect(db.siteSettings.upsert).not.toHaveBeenCalled();
+  });
+
+  it.each([{ enabled: 'yes' }, {}, undefined])(
+    'refuses an invalid value: %j',
+    async (body) => {
+      const res = await updateSettings(
+        jsonRequest('/api/newsletters/settings', 'PUT', body, asSuper)
+      );
+      expect(res.status).toBe(400);
+      expect(db.siteSettings.upsert).not.toHaveBeenCalled();
+    }
+  );
+});
+
+describe('sign-up rate limit', () => {
+  it('answers 429 when one address signs up too often', async () => {
+    limits.hitLimit.mockResolvedValue(120);
+    const res = await subscribe(
+      jsonRequest('/api/newsletter/subscribe', 'POST', {
+        email: 'maria@example.com',
+      })
+    );
+    expect(res.status).toBe(429);
+    expect(res.headers.get('Retry-After')).toBe('120');
+    expect(limits.hitLimit.mock.calls[0][0]).toBe('newsletter');
+    expect(db.subscriber.findUnique).not.toHaveBeenCalled();
   });
 });

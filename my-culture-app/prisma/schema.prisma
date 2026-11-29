@@ -32,6 +32,9 @@ model User {
   lastName   String
   password   String
   role       Role    @default(USER)
+  // Part of every login token. Raised on a password change, so all older
+  // tokens stop working.
+  tokenVersion Int    @default(0)
   phone      String?
   newsletter Boolean @default(false)
   verified   Boolean @default(false)
@@ -393,4 +396,14 @@ model RateLimiterFlexible {
   key    String    @id
   points Int
   expire DateTime?
+}
+
+// Site-wide switches changed by super admins in the dashboard. A single row
+// (id 1), created on the first change; until then the defaults apply.
+model SiteSettings {
+  id                Int      @id @default(1)
+  // Off: the footer form is hidden and sign-ups are refused. Unsubscribing
+  // keeps working, and subscribers and newsletters are kept.
+  newsletterEnabled Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
 }

@@ -27,12 +27,13 @@ export function getJwtSecret(): string {
  * Generate JWT token
  */
 export function generateToken(
-  user: Pick<User, 'id' | 'email' | 'role'>
+  user: Pick<User, 'id' | 'email' | 'role'> & { tokenVersion?: number }
 ): string {
   const payload = {
     userId: user.id,
     email: user.email,
     role: user.role,
+    tokenVersion: user.tokenVersion ?? 0,
   };
 
   return jwt.sign(payload, getJwtSecret(), {

@@ -3,6 +3,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken, extractTokenFromHeader } from './lib/auth';
 import type { Role } from './lib/types';
+import {
+  COMING_SOON_PATH,
+  isComingSoon,
+  isOpenInComingSoon,
+} from './lib/site-mode';
+import { loadSession } from './lib/session';
 
 const ALL_ROLES: Role[] = ['USER', 'ADMIN', 'MODERATOR', 'SUPER_ADMIN'];
 
@@ -42,7 +48,31 @@ function findRequiredRoles(pathname: string): Role[] | undefined {
   )?.[1];
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isApi = pathname.startsWith('/api/');
+
+  if (isComingSoon()) {
+    // Production before launch: no data and no actions. Previews and local
+    // development call their own API, so nothing they need is closed here.
+    if (isApi) {
+      return NextResponse.json(
+        { error: 'Not available yet' },
+        { status: 503, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
+      );
+    }
+    // Holding page for every page except the legal pages. A rewrite, so no
+    // site content is sent and the address stays the same.
+    const response = isOpenInComingSoon(pathname)
+      ? NextResponse.next()
+      : NextResponse.rewrite(new URL(COMING_SOON_PATH, request.url));
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  }
+
+  // Pages are public outside coming-soon mode; the rest is about the API.
+  if (!isApi) return NextResponse.next();
+
   // Drop any user headers sent by the client, on every request, so route
   // handlers can trust them.
   const requestHeaders = new Headers(request.headers);
@@ -51,7 +81,8 @@ export function proxy(request: NextRequest) {
   }
 
   const token = extractTokenFromHeader(request.headers.get('Authorization'));
-  const decoded = token ? verifyToken(token) : null;
+  // Role and account come from the database, not from the token.
+  const session = token ? await loadSession(verifyToken(token)) : null;
   const requiredRoles = findRequiredRoles(request.nextUrl.pathname);
 
   if (requiredRoles) {
@@ -61,13 +92,13 @@ export function proxy(request: NextRequest) {
         { status: 401 }
       );
     }
-    if (!decoded) {
+    if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized - Invalid token' },
         { status: 401 }
       );
     }
-    if (!requiredRoles.includes(decoded.role)) {
+    if (!requiredRoles.includes(session.role)) {
       return NextResponse.json(
         { error: 'Forbidden - Insufficient permissions' },
         { status: 403 }
@@ -77,15 +108,17 @@ export function proxy(request: NextRequest) {
 
   // Pass a verified user to route handlers on the request, not the response.
   // On routes that are not listed above, handlers decide with requireRole.
-  if (decoded) {
-    requestHeaders.set('x-user-id', String(decoded.userId));
-    requestHeaders.set('x-user-email', decoded.email);
-    requestHeaders.set('x-user-role', decoded.role);
+  if (session) {
+    requestHeaders.set('x-user-id', String(session.userId));
+    requestHeaders.set('x-user-email', session.email);
+    requestHeaders.set('x-user-role', session.role);
   }
 
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {
-  matcher: ['/api/:path*'],
+  // API routes, and pages for coming-soon mode. Next.js internals and files
+  // with an extension (images, fonts, favicon) are left out.
+  matcher: ['/api/:path*', '/((?!api/|_next/|.*\\..*).*)'],
 };

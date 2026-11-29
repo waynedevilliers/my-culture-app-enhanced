@@ -325,6 +325,8 @@ describe('POST /api/auth/set-password', () => {
     const update = db.user.update.mock.calls[0][0];
     expect(update.where).toEqual({ id: 9 });
     expect(update.data.verified).toBe(true);
+    // A new password ends every earlier session.
+    expect(update.data.tokenVersion).toEqual({ increment: 1 });
     expect(
       await comparePassword('Ein-gutes-Passwort', update.data.password)
     ).toBe(true);

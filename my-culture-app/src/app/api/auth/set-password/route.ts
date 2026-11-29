@@ -56,7 +56,8 @@ export async function POST(req: Request) {
       if (count === 0) return false;
       await tx.user.update({
         where: { id: record.userId },
-        data: { password, verified: true },
+        // A new password ends every earlier session.
+        data: { password, verified: true, tokenVersion: { increment: 1 } },
       });
       return true;
     });

@@ -13,6 +13,9 @@ const NEWSLETTER_CONFIRM_DAYS = 7;
 /** Minimum minutes between two confirmation emails to the same address. */
 const CONFIRMATION_RESEND_MINUTES = 10;
 
+/** Answer of sign-up and confirm while the newsletter is switched off. */
+export const NEWSLETTER_OFF = 'The newsletter is not available at the moment.';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Start of the window in which a confirmation link is still valid. */

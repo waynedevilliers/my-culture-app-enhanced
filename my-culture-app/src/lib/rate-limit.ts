@@ -1,5 +1,6 @@
 // Rate limits for the public endpoints that can be abused: login (password
-// guessing), Join us (spam) and set password (token guessing).
+// guessing), Join us and newsletter sign-up (spam) and set password (token
+// guessing).
 //
 // Counters live in PostgreSQL (table RateLimiterFlexible), so they hold
 // across serverless instances on Vercel and work the same when self-hosted.
@@ -25,6 +26,8 @@ export const LIMITS = {
   setPassword: { points: 10, duration: 15 * MINUTE },
   // Password changes by one logged-in user.
   passwordChange: { points: 5, duration: 15 * MINUTE },
+  // Newsletter sign-ups from one address.
+  newsletter: { points: 10, duration: 60 * MINUTE },
 } as const;
 
 type LimitName = keyof typeof LIMITS;
