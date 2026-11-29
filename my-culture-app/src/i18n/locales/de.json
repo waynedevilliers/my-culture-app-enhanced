@@ -486,26 +486,6 @@
       "confirmedCount": "Bestätigte Abonnenten: {{count}}"
     }
   },
-  "emailVerification": {
-    "verifying": "E-Mail wird verifiziert...",
-    "failed": {
-      "title": "Verifizierung fehlgeschlagen",
-      "message": "Der Verifizierungslink ist ungültig oder abgelaufen. Bitte versuchen Sie sich erneut zu registrieren."
-    },
-    "success": {
-      "title": "E-Mail verifiziert!",
-      "message": "Ihre Organisation {{organizationName}} wurde erfolgreich verifiziert und aktiviert.",
-      "adminAccount": {
-        "title": "Ihr Administrator-Konto",
-        "description": "Ein Administrator-Konto wurde für Ihre Organisation erstellt:",
-        "instructions": "Sie können sich jetzt anmelden, um auf Ihr Admin-Dashboard zuzugreifen und Zertifikate zu erstellen."
-      }
-    },
-    "buttons": {
-      "goHome": "Zur Startseite",
-      "goToLogin": "Zum Login"
-    }
-  },
   "setPassword": {
     "title": "Passwort festlegen",
     "intro": "Legen Sie Ihr Passwort für Ihren Admin-Zugang fest. Der Link ist 48 Stunden gültig und nur einmal verwendbar.",

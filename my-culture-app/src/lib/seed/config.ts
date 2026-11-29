@@ -24,7 +24,7 @@ export function readSeedAdminConfig(
   }
 
   return {
-    email: env.SEED_ADMIN_EMAIL || 'admin@myculture.app',
+    email: env.SEED_ADMIN_EMAIL || 'admin@example.org',
     password,
   };
 }

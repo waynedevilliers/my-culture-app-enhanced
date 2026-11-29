@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@myculture.app';
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@example.org';
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? '';
 
 // The login form is in the desktop navigation; the mobile menu is a drawer.
