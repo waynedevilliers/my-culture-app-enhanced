@@ -4,7 +4,7 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { comparePassword, hashPassword } from '@/lib/auth';
+import { comparePassword, generateToken, hashPassword } from '@/lib/auth';
 import { DASHBOARD_ROLES, requireRole } from '@/lib/authz';
 import { PasswordChangeSchema, ProfileUpdateSchema } from '@/lib/schemas/user';
 import { toUiUser, userSelect } from '@/lib/users';
@@ -40,11 +40,20 @@ export async function PUT(req: Request) {
         return badRequest('The current password is not correct');
       }
 
-      await prisma.user.update({
+      // Raising tokenVersion ends every other session; this one gets a new
+      // token so the user stays logged in here.
+      const updated = await prisma.user.update({
         where: { id: userId },
-        data: { password: await hashPassword(parsed.data.newPassword) },
+        data: {
+          password: await hashPassword(parsed.data.newPassword),
+          tokenVersion: { increment: 1 },
+        },
+        select: { id: true, email: true, role: true, tokenVersion: true },
       });
-      return NextResponse.json({ message: 'Password changed' });
+      return NextResponse.json({
+        message: 'Password changed',
+        token: generateToken(updated),
+      });
     }
 
     const parsed = ProfileUpdateSchema.safeParse(body);

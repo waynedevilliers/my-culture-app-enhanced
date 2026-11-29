@@ -38,7 +38,13 @@ const PersonalInfo = () => {
         },
       };
 
-      await axios.put(payload.url, payload.data, payload.config);
+      const { data } = await axios.put(
+        payload.url,
+        payload.data,
+        payload.config
+      );
+      // Other sessions end with a password change; this one gets a new token.
+      if (data?.token) localStorage.setItem('token', data.token);
       setUser({
         ...user,
         firstName: e.target[0].value,

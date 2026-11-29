@@ -3,6 +3,12 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+
+// The proxy loads the session from the database; no test here sends a token,
+// so the lookup is never reached. Mocked so no database client is needed.
+vi.mock('@/lib/prisma', () => ({
+  prisma: { user: { findUnique: vi.fn(async () => null) } },
+}));
 import { proxy } from '@/proxy';
 import { isComingSoon, isOpenInComingSoon } from '@/lib/site-mode';
 import robots from '@/app/robots';
@@ -32,7 +38,7 @@ describe('isComingSoon', () => {
 describe('isOpenInComingSoon', () => {
   it.each(['/coming-soon', '/impressum', '/datenschutz', '/impressum/'])(
     'keeps %s reachable',
-    (path) => {
+    async (path) => {
       expect(isOpenInComingSoon(path)).toBe(true);
     }
   );
@@ -47,7 +53,7 @@ describe('isOpenInComingSoon', () => {
     '/certificates/abcDEF123_-abcDEF123_-abcDEF1234',
     '/set-password',
     '/impressum-old',
-  ])('hides %s', (path) => {
+  ])('hides %s', async (path) => {
     expect(isOpenInComingSoon(path)).toBe(false);
   });
 });
@@ -60,18 +66,18 @@ describe('proxy in coming-soon mode', () => {
     '/dashboard/home',
     '/certificates/abcDEF123_-abcDEF123_-abcDEF1234',
     '/set-password',
-  ])('shows the holding page for %s, marked noindex', (path) => {
+  ])('shows the holding page for %s, marked noindex', async (path) => {
     vi.stubEnv('COMING_SOON', 'true');
-    const res = proxy(request(path));
+    const res = await proxy(request(path));
     expect(rewrittenTo(res)).toBe('/coming-soon');
     expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
   });
 
   it.each(['/impressum', '/datenschutz'])(
     'lets %s through, still marked noindex',
-    (path) => {
+    async (path) => {
       vi.stubEnv('COMING_SOON', 'true');
-      const res = proxy(request(path));
+      const res = await proxy(request(path));
       expect(rewrittenTo(res)).toBeNull();
       expect(res.headers.get('x-middleware-next')).toBe('1');
       expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
@@ -80,9 +86,9 @@ describe('proxy in coming-soon mode', () => {
 
   it.each(['/api/health', '/api/organizations/published', '/api/auth/login'])(
     'closes the API: %s answers 503',
-    (path) => {
+    async (path) => {
       vi.stubEnv('COMING_SOON', 'true');
-      const res = proxy(request(path));
+      const res = await proxy(request(path));
       expect(res.status).toBe(503);
       expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
     }
@@ -95,19 +101,22 @@ describe('proxy in coming-soon mode', () => {
 });
 
 describe('proxy with coming-soon mode off', () => {
-  it.each(['/', '/organizations', '/join-us'])('shows %s normally', (path) => {
-    vi.stubEnv('COMING_SOON', '');
-    const res = proxy(request(path));
-    expect(rewrittenTo(res)).toBeNull();
-    expect(res.headers.get('x-robots-tag')).toBeNull();
-  });
+  it.each(['/', '/organizations', '/join-us'])(
+    'shows %s normally',
+    async (path) => {
+      vi.stubEnv('COMING_SOON', '');
+      const res = await proxy(request(path));
+      expect(rewrittenTo(res)).toBeNull();
+      expect(res.headers.get('x-robots-tag')).toBeNull();
+    }
+  );
 
-  it('leaves the API to the normal auth rules', () => {
+  it('leaves the API to the normal auth rules', async () => {
     vi.stubEnv('COMING_SOON', '');
-    expect(proxy(request('/api/health')).headers.get('x-middleware-next')).toBe(
-      '1'
-    );
-    expect(proxy(request('/api/certificates')).status).toBe(401);
+    expect(
+      (await proxy(request('/api/health'))).headers.get('x-middleware-next')
+    ).toBe('1');
+    expect((await proxy(request('/api/certificates'))).status).toBe(401);
   });
 
   it('allows search engines', () => {

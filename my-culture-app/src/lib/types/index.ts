@@ -293,6 +293,8 @@ export interface JwtPayload {
   userId: number;
   email: string;
   role: Role;
+  // Missing in tokens issued before the field existed; counts as 0.
+  tokenVersion?: number;
   iat: number;
   exp: number;
 }
