@@ -125,17 +125,23 @@ describe('login', () => {
     ).toBe(401);
   });
 
-  it('blocks an address that tries many accounts', async () => {
-    const address = nextAddress();
-    for (let i = 0; i < LIMITS.loginAddress.points; i++) {
-      await loginRoute(
-        loginRequest(address, 'wrong-password', `user${i}@example.com`)
+  // 31 real password checks (bcrypt) take longer than the default 5 s on
+  // slower CI runners.
+  it(
+    'blocks an address that tries many accounts',
+    { timeout: 30_000 },
+    async () => {
+      const address = nextAddress();
+      for (let i = 0; i < LIMITS.loginAddress.points; i++) {
+        await loginRoute(
+          loginRequest(address, 'wrong-password', `user${i}@example.com`)
+        );
+      }
+      expect((await loginRoute(loginRequest(address, PASSWORD))).status).toBe(
+        429
       );
     }
-    expect((await loginRoute(loginRequest(address, PASSWORD))).status).toBe(
-      429
-    );
-  });
+  );
 });
 
 describe('Join us and set password', () => {
