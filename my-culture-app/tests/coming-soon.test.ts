@@ -3,6 +3,12 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+
+// The proxy loads the session from the database; no test here sends a token,
+// so the lookup is never reached. Mocked so no database client is needed.
+vi.mock('@/lib/prisma', () => ({
+  prisma: { user: { findUnique: vi.fn(async () => null) } },
+}));
 import { proxy } from '@/proxy';
 import { isComingSoon, isOpenInComingSoon } from '@/lib/site-mode';
 import robots from '@/app/robots';
