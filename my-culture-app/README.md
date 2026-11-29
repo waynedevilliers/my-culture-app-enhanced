@@ -48,10 +48,15 @@ cannot remove their own super admin role or delete their own account.
 1. `POST /api/auth/login` with `{ "email", "password" }` returns a token
    (valid 7 days).
 2. The client sends it as `Authorization: Bearer <token>`.
-3. `src/proxy.ts` checks the token and role for every protected `/api` route
-   (`PROTECTED_ROUTES`), removes any `x-user-*` headers a client sent, and
-   passes the verified user to the route handler as `x-user-id`,
-   `x-user-email` and `x-user-role`.
+3. `src/proxy.ts` checks the token, then loads the account from the
+   database (`src/lib/session.ts`): role and email always come from there,
+   so a demoted or deleted user loses access at once. A token whose
+   `tokenVersion` no longer matches the account is refused; changing a
+   password (profile or set-password link) raises it, which ends every
+   other session (the profile gets a fresh token). The proxy checks the role
+   for every protected `/api` route (`PROTECTED_ROUTES`), removes any
+   `x-user-*` headers a client sent, and passes the user to the route
+   handler as `x-user-id`, `x-user-email` and `x-user-role`.
 4. Route handlers read them with `extractUserFromHeaders` from `src/lib/api.ts`.
 
 `JWT_SECRET` has no default: without it (or if it is shorter than 32

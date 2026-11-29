@@ -16,7 +16,7 @@ vi.mock('@/lib/prisma', () => ({ prisma: db }));
 import { GET as list } from '@/app/api/users/route';
 import { PUT as edit, DELETE as remove } from '@/app/api/users/[id]/route';
 import { PUT as updateOwn } from '@/app/api/users/update/route';
-import { hashPassword, comparePassword } from '@/lib/auth';
+import { hashPassword, comparePassword, verifyToken } from '@/lib/auth';
 import { asUser, jsonRequest, params } from './helpers/requests';
 
 const STORED = {
@@ -246,6 +246,31 @@ describe('PUT /api/users/update (own profile)', () => {
     expect(res.status).toBe(200);
     const saved = db.user.update.mock.calls[0][0].data.password;
     expect(await comparePassword('New-Password-123', saved)).toBe(true);
+  });
+
+  it('ends other sessions and gives this one a new token', async () => {
+    db.user.findUnique.mockResolvedValue({
+      password: await hashPassword('Old-Password-1'),
+    });
+    db.user.update.mockResolvedValue({
+      id: 4,
+      email: 'ada@example.com',
+      role: 'ADMIN',
+      tokenVersion: 3,
+    });
+    const res = await updateOwn(
+      jsonRequest(
+        '/api/users/update',
+        'PUT',
+        { password: 'Old-Password-1', newPassword: 'New-Password-123' },
+        asUser('ADMIN', 4)
+      )
+    );
+    expect(db.user.update.mock.calls[0][0].data.tokenVersion).toEqual({
+      increment: 1,
+    });
+    const { token } = await res.json();
+    expect(verifyToken(token)).toMatchObject({ userId: 4, tokenVersion: 3 });
   });
 
   it('refuses a wrong current password', async () => {

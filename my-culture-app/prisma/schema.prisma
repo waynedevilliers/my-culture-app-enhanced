@@ -32,6 +32,9 @@ model User {
   lastName   String
   password   String
   role       Role    @default(USER)
+  // Part of every login token. Raised on a password change, so all older
+  // tokens stop working.
+  tokenVersion Int    @default(0)
   phone      String?
   newsletter Boolean @default(false)
   verified   Boolean @default(false)
