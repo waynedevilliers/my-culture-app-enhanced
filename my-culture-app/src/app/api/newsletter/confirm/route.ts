@@ -4,9 +4,15 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { confirmationValidSince, logNewsletterEvent } from '@/lib/newsletter';
-import { SubscriberTokenSchema } from '@/lib/schemas/newsletter';
 import {
+  confirmationValidSince,
+  logNewsletterEvent,
+  NEWSLETTER_OFF,
+} from '@/lib/newsletter';
+import { SubscriberTokenSchema } from '@/lib/schemas/newsletter';
+import { isNewsletterEnabled } from '@/lib/settings';
+import {
+  gone,
   notFound,
   readJson,
   serverError,
@@ -21,6 +27,8 @@ export async function POST(req: Request) {
   if (!parsed.success) return validationError(parsed.error);
 
   try {
+    if (!(await isNewsletterEnabled())) return gone(NEWSLETTER_OFF);
+
     const subscriber = await prisma.subscriber.findUnique({
       where: { token: parsed.data.token },
       select: { id: true, confirmedAt: true, confirmationSentAt: true },

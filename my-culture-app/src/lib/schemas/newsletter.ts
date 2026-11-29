@@ -38,3 +38,7 @@ export const SubscriberTokenSchema = z.object({
 });
 
 export const IdSchema = z.coerce.number().int().positive();
+
+export const NewsletterSettingsSchema = z.object({
+  enabled: z.boolean({ error: 'enabled must be true or false' }),
+});
