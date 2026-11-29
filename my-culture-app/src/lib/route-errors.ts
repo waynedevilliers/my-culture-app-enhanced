@@ -37,6 +37,11 @@ export function conflict(message: string) {
   });
 }
 
+/** 410: a feature that is switched off (for example the newsletter). */
+export function gone(message: string) {
+  return NextResponse.json(errorResponse('Gone', message), { status: 410 });
+}
+
 export function serverError(context: string, error: unknown) {
   console.error(
     `${context}:`,

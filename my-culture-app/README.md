@@ -104,6 +104,26 @@ to the route handler. Routes that only admins use are listed in
 `/api/organizations`) check the role in the handler with `requireRole` from
 `src/lib/authz.ts`. Every handler that changes data calls `requireRole` first.
 
+## Coming-soon mode
+
+Before launch, production shows nothing but a holding page. With
+`COMING_SOON=true` (set in Vercel for **Production only**):
+
+- every page is answered with the holding page `/coming-soon` (grow logo,
+  a short note, the contact email, links to Impressum and Datenschutz); the
+  address stays the same and no site content is sent
+- `/impressum` and `/datenschutz` stay reachable
+- the API answers 503, so no data can be read and no form sent
+- `robots.txt` disallows everything and every response carries
+  `X-Robots-Tag: noindex, nofollow`
+
+The site is used on preview deployments (behind Vercel's login) and
+locally, where the variable is unset. Because `APP_URL` is set for
+Production only, links created on a preview (certificates, set password)
+point to that preview. To launch, remove the variable in Vercel and
+redeploy; without it, `/coming-soon` is a 404. Code: `src/lib/site-mode.ts`,
+`src/proxy.ts`, `src/app/coming-soon/`, `src/app/robots.ts`.
+
 ## Security headers and rate limits
 
 Every response carries security headers (`src/lib/security-headers.ts`,
@@ -138,12 +158,17 @@ uploads are refused instead of being written to the server's disk.
 
 ## Newsletter
 
+- **On/off switch** (Dashboard > Newsletter, super admins only). **Off by
+  default.** Off hides the footer form and refuses sign-ups and
+  confirmations; unsubscribing keeps working, and subscribers and newsletters
+  are kept. Stored in the database (`SiteSettings`), so it takes effect at
+  once, without a redeploy.
 - **Sign-up** (footer of every public page, `POST /api/newsletter/subscribe`):
   the address is stored unconfirmed and gets an email with a confirmation
   link (double opt-in). The answer is the same for new, unconfirmed and
   already confirmed addresses, so nobody can find out who subscribes. One
-  confirmation email per address every 10 minutes; a hidden honeypot field
-  stops simple bots.
+  confirmation email per address every 10 minutes, at most 10 sign-ups per
+  address (IP) per hour, and a hidden honeypot field stops simple bots.
 - **Confirm** (`/newsletter/confirm/<token>`) and **unsubscribe**
   (`/newsletter/unsubscribe/<token>`): the page has a button that sends the
   POST, so mail scanners that open links do not confirm or unsubscribe
@@ -205,6 +230,11 @@ schema push uses that direct connection; on other hosts `DATABASE_URL` is
 used. Without `--accept-data-loss`, a schema
 change that would delete data stops the build and the live version keeps
 running; such a change needs a deliberate manual step.
+
+Prisma also counts a new unique constraint as possible data loss, even on an
+empty table. Check that the change is safe (for example that the table is
+empty), then run once with the production `DATABASE_URL`:
+`npx prisma db push --skip-generate --accept-data-loss`, and redeploy.
 
 Environment variables on the Vercel project: `DATABASE_URL`, `JWT_SECRET`,
 `BLOB_READ_WRITE_TOKEN` and `EMAIL_PASS` are stored as Sensitive (they cannot

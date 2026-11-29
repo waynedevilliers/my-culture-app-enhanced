@@ -14,10 +14,14 @@ import {
   confirmationValidSince,
   confirmUrl,
   logNewsletterEvent,
+  NEWSLETTER_OFF,
   newSubscriberToken,
 } from '@/lib/newsletter';
 import { SubscribeSchema } from '@/lib/schemas/newsletter';
+import { clientAddress, hitLimit, tooManyRequests } from '@/lib/rate-limit';
+import { isNewsletterEnabled } from '@/lib/settings';
 import {
+  gone,
   isPrismaError,
   readJson,
   serverError,
@@ -31,6 +35,9 @@ const accepted = () =>
   });
 
 export async function POST(req: Request) {
+  const wait = await hitLimit('newsletter', clientAddress(req));
+  if (wait) return tooManyRequests(wait);
+
   const parsed = SubscribeSchema.safeParse(await readJson(req));
   if (!parsed.success) return validationError(parsed.error);
   const { email, language, website } = parsed.data;
@@ -39,6 +46,8 @@ export async function POST(req: Request) {
   if (website) return accepted();
 
   try {
+    if (!(await isNewsletterEnabled())) return gone(NEWSLETTER_OFF);
+
     const now = new Date();
     // Unconfirmed sign-ups are not kept longer than their link is valid.
     await prisma.subscriber.deleteMany({

@@ -154,17 +154,19 @@ describe('proxy', () => {
       }
     );
 
-    it.each(['/api/newsletters', '/api/newsletters/1', '/api/subscribers/1'])(
-      'refuses an organisation admin on %s',
-      async (path) => {
-        const res = await proxy(
-          makeRequest(path, {
-            Authorization: `Bearer ${tokenFor('ADMIN')}`,
-          })
-        );
-        expect(res.status).toBe(403);
-      }
-    );
+    it.each([
+      '/api/newsletters',
+      '/api/newsletters/1',
+      '/api/newsletters/settings',
+      '/api/subscribers/1',
+    ])('refuses an organisation admin on %s', async (path) => {
+      const res = await proxy(
+        makeRequest(path, {
+          Authorization: `Bearer ${tokenFor('ADMIN')}`,
+        })
+      );
+      expect(res.status).toBe(403);
+    });
 
     it('allows a super admin on the newsletter routes', async () => {
       const res = await proxy(
@@ -181,6 +183,7 @@ describe('proxy', () => {
       '/api/newsletter/subscribe',
       '/api/newsletter/confirm',
       '/api/newsletter/unsubscribe',
+      '/api/newsletter/status',
     ])('lets %s through without a token', async (path) => {
       expect((await proxy(makeRequest(path))).status).toBe(200);
     });

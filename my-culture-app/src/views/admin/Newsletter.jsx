@@ -1,6 +1,7 @@
 'use client';
 
 import NewsletterList from '../../components/admin/NewsletterList.jsx';
+import NewsletterSwitch from '../../components/admin/NewsletterSwitch.jsx';
 
 const Newsletter = () => {
   return (
@@ -11,6 +12,7 @@ const Newsletter = () => {
       <h1 className="max-w-screen-xl w-full border-b-2 border-accent text-4xl font-bold text-center pb-4">
         Newsletter
       </h1>
+      <NewsletterSwitch />
       <NewsletterList />
     </section>
   );

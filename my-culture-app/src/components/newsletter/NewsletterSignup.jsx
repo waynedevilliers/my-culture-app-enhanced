@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@/lib/router';
@@ -9,12 +9,28 @@ const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
 
 // Newsletter sign-up in the footer. Double opt-in: the server emails a
 // confirmation link; the address gets newsletters only after confirming.
+// Shown only while a super admin has the newsletter switched on.
 const NewsletterSignup = () => {
   const { t, i18n } = useTranslation();
+  const [enabled, setEnabled] = useState(false);
   const [email, setEmail] = useState('');
   // Honeypot: hidden from people; bots that fill it in are ignored.
   const [website, setWebsite] = useState('');
   const [status, setStatus] = useState('idle');
+
+  useEffect(() => {
+    let cancelled = false;
+    axios
+      .get(`${API}/api/newsletter/status`)
+      .then(({ data }) => {
+        if (!cancelled) setEnabled(data?.enabled === true);
+      })
+      // Unknown state: keep the form hidden.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,6 +47,8 @@ const NewsletterSignup = () => {
       setStatus(error.response?.status === 400 ? 'invalid' : 'error');
     }
   };
+
+  if (!enabled) return null;
 
   return (
     <form

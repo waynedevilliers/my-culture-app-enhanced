@@ -26,6 +26,12 @@ const ACTIONS = {
   },
 };
 
+const MESSAGES = {
+  invalid: 'newsletter.invalidLink',
+  error: 'newsletter.error',
+  disabled: 'newsletter.disabled',
+};
+
 const NewsletterAction = ({ action, token }) => {
   const { t } = useTranslation();
   const config = ACTIONS[action];
@@ -38,7 +44,8 @@ const NewsletterAction = ({ action, token }) => {
       setStatus('done');
     } catch (error) {
       const code = error.response?.status;
-      setStatus(code === 400 || code === 404 ? 'invalid' : 'error');
+      if (code === 410) setStatus('disabled');
+      else setStatus(code === 400 || code === 404 ? 'invalid' : 'error');
     }
   };
 
@@ -67,16 +74,12 @@ const NewsletterAction = ({ action, token }) => {
             >
               {t(config.button)}
             </button>
-            {(status === 'invalid' || status === 'error') && (
+            {['invalid', 'error', 'disabled'].includes(status) && (
               <p
                 role="alert"
                 className="p-4 bg-blue-50 rounded-lg text-blue-800"
               >
-                {t(
-                  status === 'invalid'
-                    ? 'newsletter.invalidLink'
-                    : 'newsletter.error'
-                )}
+                {t(MESSAGES[status])}
               </p>
             )}
           </div>
