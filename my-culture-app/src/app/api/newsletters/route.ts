@@ -13,6 +13,9 @@ import { readJson, serverError, validationError } from '@/lib/route-errors';
 const newsletterListSelect = {
   id: true,
   subject: true,
+  sendStartedAt: true,
+  recipientCount: true,
+  sentAt: true,
   createdAt: true,
   updatedAt: true,
 } as const;

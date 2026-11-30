@@ -26,18 +26,18 @@ enum EventStatus {
 
 // User model
 model User {
-  id         Int     @id @default(autoincrement())
-  email      String  @unique
-  firstName  String
-  lastName   String
-  password   String
-  role       Role    @default(USER)
+  id           Int     @id @default(autoincrement())
+  email        String  @unique
+  firstName    String
+  lastName     String
+  password     String
+  role         Role    @default(USER)
   // Part of every login token. Raised on a password change, so all older
   // tokens stop working.
-  tokenVersion Int    @default(0)
-  phone      String?
-  newsletter Boolean @default(false)
-  verified   Boolean @default(false)
+  tokenVersion Int     @default(0)
+  phone        String?
+  newsletter   Boolean @default(false)
+  verified     Boolean @default(false)
 
   passwordTokens PasswordToken[]
 
@@ -335,13 +335,14 @@ model ImageGallery {
 // it receives newsletters only once confirmedAt is set. Unconfirmed rows are
 // deleted after NEWSLETTER_CONFIRM_DAYS; unsubscribing deletes the row.
 model Subscriber {
-  id                 Int       @id @default(autoincrement())
-  email              String    @unique
+  id                 Int                  @id @default(autoincrement())
+  email              String               @unique
   // 24 random bytes (base64url), in the confirm and unsubscribe links. Never
   // built from the id or the email, so links cannot be guessed.
-  token              String    @unique
+  token              String               @unique
   confirmationSentAt DateTime
   confirmedAt        DateTime?
+  deliveries         NewsletterDelivery[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -356,6 +357,15 @@ model Newsletter {
   html        String @db.Text
   createdById Int?
   createdBy   User?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Sending. Once sendStartedAt is set the newsletter is locked: it cannot
+  // be edited or sent again (it can be copied into a new draft).
+  sendStartedAt  DateTime?
+  // Confirmed subscribers when sending started; one delivery each.
+  recipientCount Int?
+  // Set when no delivery is left to send.
+  sentAt         DateTime?
+  deliveries     NewsletterDelivery[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -406,4 +416,24 @@ model SiteSettings {
   // keeps working, and subscribers and newsletters are kept.
   newsletterEnabled Boolean  @default(false)
   updatedAt         DateTime @updatedAt
+}
+
+// One email of a newsletter to one subscriber. Created for every confirmed
+// subscriber when sending starts; the dashboard then sends them in batches.
+// No email address is copied here: it is read from the subscriber when the
+// email goes out, so someone who unsubscribes in between is skipped.
+model NewsletterDelivery {
+  id           Int         @id @default(autoincrement())
+  newsletterId Int
+  newsletter   Newsletter  @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  subscriberId Int?
+  subscriber   Subscriber? @relation(fields: [subscriberId], references: [id], onDelete: SetNull)
+  // pending, sending (claimed by a batch), sent, failed or skipped
+  status       String      @default("pending")
+  attempts     Int         @default(0)
+  claimedAt    DateTime?
+  sentAt       DateTime?
+
+  @@unique([newsletterId, subscriberId])
+  @@index([newsletterId, status])
 }

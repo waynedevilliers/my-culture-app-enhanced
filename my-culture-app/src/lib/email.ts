@@ -42,6 +42,8 @@ export interface Mail {
   subject: string;
   text: string;
   html: string;
+  /** Extra headers, e.g. List-Unsubscribe for newsletters. */
+  headers?: Record<string, string>;
 }
 
 // Error type only: never the message, which can contain addresses.
@@ -51,6 +53,44 @@ function errorKind(error: unknown): string {
     return typeof code === 'string' ? `${error.name} ${code}` : error.name;
   }
   return 'unknown';
+}
+
+export interface Mailer {
+  /** Send one mail. Returns true when it was handed to the SMTP server. */
+  send(mail: Mail): Promise<boolean>;
+  close(): void;
+}
+
+/**
+ * A mailer that keeps one SMTP connection open for several mails, for
+ * newsletter batches. Null when SMTP is not set up. Call close() afterwards.
+ */
+export function createMailer(): Mailer | null {
+  const config = mailConfig();
+  if (!config) return null;
+
+  const transport = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    auth: config.user ? { user: config.user, pass: config.pass } : undefined,
+    pool: true,
+    maxConnections: 1,
+  });
+  return {
+    async send(mail) {
+      try {
+        await transport.sendMail({ from: config.from, ...mail });
+        return true;
+      } catch (error) {
+        console.error('Email failed:', errorKind(error));
+        return false;
+      }
+    },
+    close() {
+      transport.close?.();
+    },
+  };
 }
 
 /** Send one mail. Returns true when it was handed to the SMTP server. */
