@@ -19,6 +19,7 @@ const db = vi.hoisted(() => ({
     count: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    updateMany: vi.fn(),
     deleteMany: vi.fn(),
   },
 }));
@@ -584,8 +585,9 @@ describe('newsletters (super admin)', () => {
     expect((await get('abc')).status).toBe(404);
   });
 
-  it('updates a newsletter and sanitises the HTML again', async () => {
-    db.newsletter.update.mockResolvedValue({ id: 3 });
+  it('updates a draft and sanitises the HTML again', async () => {
+    db.newsletter.updateMany.mockResolvedValue({ count: 1 });
+    db.newsletter.findUnique.mockResolvedValue({ id: 3, subject: 'x' });
 
     const res = await update(
       jsonRequest(
@@ -598,18 +600,26 @@ describe('newsletters (super admin)', () => {
     );
 
     expect(res.status).toBe(200);
-    const { where, data } = db.newsletter.update.mock.calls[0][0];
-    expect(where).toEqual({ id: 3 });
+    const { where, data } = db.newsletter.updateMany.mock.calls[0][0];
+    // Only drafts can be changed.
+    expect(where).toEqual({ id: 3, sendStartedAt: null });
     expect(data.html).toBe('<p>Neu</p>');
   });
 
-  it('answers 404 when updating a newsletter that does not exist', async () => {
-    db.newsletter.update.mockRejectedValue(
-      Object.assign(new Error('Not found'), {
-        name: 'PrismaClientKnownRequestError',
-        code: 'P2025',
-      })
+  it('refuses to change a newsletter that was sent', async () => {
+    db.newsletter.updateMany.mockResolvedValue({ count: 0 });
+    db.newsletter.count.mockResolvedValue(1);
+    const res = await update(
+      jsonRequest('/api/newsletters/3', 'PUT', validNewsletter, asSuper),
+      params(3)
     );
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('locked');
+  });
+
+  it('answers 404 when updating a newsletter that does not exist', async () => {
+    db.newsletter.updateMany.mockResolvedValue({ count: 0 });
+    db.newsletter.count.mockResolvedValue(0);
     const res = await update(
       jsonRequest('/api/newsletters/99', 'PUT', validNewsletter, asSuper),
       params(99)
@@ -617,18 +627,35 @@ describe('newsletters (super admin)', () => {
     expect(res.status).toBe(404);
   });
 
-  it('deletes a newsletter', async () => {
+  it('deletes a draft or a finished newsletter', async () => {
     db.newsletter.deleteMany.mockResolvedValue({ count: 1 });
     const res = await removeNewsletter(
       jsonRequest('/api/newsletters/3', 'DELETE', undefined, asSuper),
       params(3)
     );
     expect(res.status).toBe(204);
-    expect(db.newsletter.deleteMany).toHaveBeenCalledWith({ where: { id: 3 } });
+    expect(db.newsletter.deleteMany).toHaveBeenCalledWith({
+      where: {
+        id: 3,
+        OR: [{ sendStartedAt: null }, { sentAt: { not: null } }],
+      },
+    });
+  });
+
+  it('refuses to delete a newsletter that is still being sent', async () => {
+    db.newsletter.deleteMany.mockResolvedValue({ count: 0 });
+    db.newsletter.count.mockResolvedValue(1);
+    const res = await removeNewsletter(
+      jsonRequest('/api/newsletters/3', 'DELETE', undefined, asSuper),
+      params(3)
+    );
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('sending');
   });
 
   it('answers 404 when deleting a newsletter that does not exist', async () => {
     db.newsletter.deleteMany.mockResolvedValue({ count: 0 });
+    db.newsletter.count.mockResolvedValue(0);
     const res = await removeNewsletter(
       jsonRequest('/api/newsletters/3', 'DELETE', undefined, asSuper),
       params(3)

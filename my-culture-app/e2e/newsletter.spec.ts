@@ -231,6 +231,39 @@ test.describe('newsletter on the website', () => {
       await switchTo(page, token, false);
     }
   });
+
+  test('sending is refused while the newsletter is switched off', async ({
+    page,
+  }) => {
+    const token = await loginAsSuperAdmin(page);
+    const subject = `E2E Aus ${Date.now()}`;
+    await switchTo(page, token, false);
+    const created = await page.request.post('/api/newsletters', {
+      data: { subject, content: [{ type: 'paragraph' }], html: '<p>x</p>' },
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const { id } = await created.json();
+
+    try {
+      await page.goto('/dashboard/newsletter');
+      const row = page.getByRole('row', { name: new RegExp(subject) });
+      await expect(row).toContainText('Entwurf');
+      page.once('dialog', (dialog) => dialog.accept());
+      await row.getByRole('button', { name: 'senden' }).click();
+      await expect(
+        page.getByText('Bitte schalten Sie den Newsletter zuerst ein.')
+      ).toBeVisible();
+      // Nothing was locked: still a draft that can be edited.
+      await expect(row).toContainText('Entwurf');
+      await expect(
+        row.getByRole('button', { name: 'bearbeiten' })
+      ).toBeVisible();
+    } finally {
+      await page.request.delete(`/api/newsletters/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
+  });
 });
 
 test.describe('dashboard', () => {
@@ -266,6 +299,60 @@ test.describe('dashboard', () => {
     page.once('dialog', (dialog) => dialog.accept());
     await edited.getByRole('button', { name: 'löschen' }).click();
     await expect(edited).toHaveCount(0);
+  });
+
+  test('a sent newsletter is locked and can be copied', async ({ page }) => {
+    const token = await loginAsSuperAdmin(page);
+    const subject = `E2E Gesendet ${Date.now()}`;
+    const created = await page.request.post('/api/newsletters', {
+      data: {
+        subject,
+        content: [{ type: 'paragraph', content: 'Gesendet' }],
+        html: '<p>Gesendet</p>',
+      },
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const { id } = await created.json();
+    // Sending needs a mail server, which CI does not have: mark it as sent
+    // the way a finished send leaves it.
+    await prisma.newsletter.update({
+      where: { id },
+      data: {
+        sendStartedAt: new Date(),
+        sentAt: new Date(),
+        recipientCount: 3,
+      },
+    });
+
+    await page.goto('/dashboard/newsletter');
+    const row = page.getByRole('row', { name: new RegExp(`${subject} `) });
+    await expect(row).toContainText(/gesendet am .* an 3/);
+    await expect(row.getByRole('button', { name: 'bearbeiten' })).toHaveCount(
+      0
+    );
+    await expect(row.getByRole('button', { name: 'senden' })).toHaveCount(0);
+
+    // Opening the edit page directly sends you back.
+    await page.goto(`/dashboard/newsletter/${id}`);
+    await expect(page).toHaveURL(/\/dashboard\/newsletter$/);
+
+    // Copy: a new draft with the same content opens in the editor.
+    await page
+      .getByRole('row', { name: new RegExp(`${subject} `) })
+      .getByRole('button', { name: 'kopieren' })
+      .click();
+    await expect(page).toHaveURL(/\/dashboard\/newsletter\/\d+$/);
+    await expect(page.getByRole('textbox', { name: 'Titel' })).toHaveValue(
+      `${subject} (Kopie)`
+    );
+    await expect(page.locator('.bn-editor')).toContainText('Gesendet');
+
+    const copyId = Number(page.url().split('/').pop());
+    for (const newsletterId of [id, copyId]) {
+      await page.request.delete(`/api/newsletters/${newsletterId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
   });
 
   test('subscribers page lists confirmed subscribers', async ({ page }) => {

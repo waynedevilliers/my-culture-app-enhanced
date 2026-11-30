@@ -35,6 +35,12 @@ const NewNewsletter = ({ newsletterId }) => {
       .get(`${API}/api/newsletters/${newsletterId}`, { headers: authHeaders() })
       .then(({ data }) => {
         if (cancelled) return;
+        if (data.sendStartedAt) {
+          // Sent newsletters stay as they were sent; copy them instead.
+          toast.error(t('admin.newsletter.errorLocked'));
+          navigate('/dashboard/newsletter');
+          return;
+        }
         setSubject(data.subject);
         // Kept as they are when only the subject is changed.
         content.current = { blocks: data.content, html: data.html };

@@ -158,6 +158,10 @@ describe('proxy', () => {
       '/api/newsletters',
       '/api/newsletters/1',
       '/api/newsletters/settings',
+      '/api/newsletters/1/send',
+      '/api/newsletters/1/send/batch',
+      '/api/newsletters/1/test',
+      '/api/newsletters/1/copy',
       '/api/subscribers/1',
     ])('refuses an organisation admin on %s', async (path) => {
       const res = await proxy(
@@ -183,6 +187,7 @@ describe('proxy', () => {
       '/api/newsletter/subscribe',
       '/api/newsletter/confirm',
       '/api/newsletter/unsubscribe',
+      `/api/newsletter/unsubscribe/${'T'.repeat(32)}`,
       '/api/newsletter/status',
     ])('lets %s through without a token', async (path) => {
       expect((await proxy(makeRequest(path))).status).toBe(200);

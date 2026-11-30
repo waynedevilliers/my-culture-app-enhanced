@@ -1,5 +1,5 @@
 // Newsletter: subscriber tokens and links, the confirmation email (double
-// opt-in) and the HTML allowed in newsletters.
+// opt-in), the HTML allowed in newsletters and the newsletter email itself.
 
 import { randomBytes } from 'crypto';
 import sanitizeHtml from 'sanitize-html';
@@ -30,6 +30,14 @@ export const newSubscriberToken = () => randomBytes(24).toString('base64url');
 
 export const confirmUrl = (req: Request, token: string) =>
   `${appUrl(req)}/newsletter/confirm/${token}`;
+
+/** Page with the unsubscribe button, linked in every newsletter. */
+export const unsubscribeUrl = (req: Request, token: string) =>
+  `${appUrl(req)}/newsletter/unsubscribe/${token}`;
+
+/** One-click unsubscribe (RFC 8058) for the List-Unsubscribe header. */
+export const oneClickUnsubscribeUrl = (req: Request, token: string) =>
+  `${appUrl(req)}/api/newsletter/unsubscribe/${token}`;
 
 /** Structured log line without email addresses or tokens. */
 export function logNewsletterEvent(
@@ -129,3 +137,79 @@ const NEWSLETTER_HTML: sanitizeHtml.IOptions = {
 /** Remove everything from editor HTML that does not belong in an email. */
 export const sanitizeNewsletterHtml = (html: string) =>
   sanitizeHtml(html, NEWSLETTER_HTML);
+
+/**
+ * Links and images in the editor HTML may point to this site with a path
+ * only (/uploads/...). In an email they need the full address.
+ */
+export const absoluteUrls = (html: string, base: string) =>
+  html.replace(/(\s(?:src|href)=")\/(?!\/)/g, `$1${base}/`);
+
+/** Plain-text version of newsletter HTML, for mail clients without HTML. */
+export function htmlToText(html: string): string {
+  const withBreaks = html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|h[1-6]|li|blockquote|tr|div)>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '- ');
+  const text = sanitizeHtml(withBreaks, {
+    allowedTags: [],
+    allowedAttributes: {},
+  });
+  return text
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+interface NewsletterMailInput {
+  to: string;
+  subject: string;
+  /** Sanitised newsletter HTML as stored. */
+  html: string;
+  /** Base address of the site, for links and images. */
+  base: string;
+  unsubscribeLink: string;
+  oneClickLink: string;
+}
+
+/**
+ * One newsletter email: the stored HTML with full links, a footer with the
+ * unsubscribe link and the Impressum, and List-Unsubscribe headers so mail
+ * clients can offer their own unsubscribe button.
+ */
+export function newsletterMail({
+  to,
+  subject,
+  html,
+  base,
+  unsubscribeLink,
+  oneClickLink,
+}: NewsletterMailInput): Mail {
+  const body = absoluteUrls(html, base);
+  const impressum = `${base}/impressum`;
+  const footerHtml =
+    '<hr style="border:none;border-top:1px solid #ddd;margin:24px 0">' +
+    '<p style="color:#666;font-size:12px">Sie erhalten diese E-Mail, weil Sie den grow-Newsletter abonniert haben. ' +
+    `<a href="${escapeHtml(unsubscribeLink)}">Vom Newsletter abmelden</a> · ` +
+    `<a href="${escapeHtml(impressum)}">Impressum</a></p>`;
+  const footerText =
+    '\n\n--\nSie erhalten diese E-Mail, weil Sie den grow-Newsletter abonniert haben.\n' +
+    `Abmelden: ${unsubscribeLink}\nImpressum: ${impressum}`;
+
+  return {
+    to,
+    subject,
+    html: wrap(body + footerHtml),
+    text: htmlToText(html) + footerText,
+    headers: {
+      'List-Unsubscribe': `<${oneClickLink}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  };
+}

@@ -57,6 +57,14 @@ export function gone(message: string) {
   return NextResponse.json(errorResponse('Gone', message), { status: 410 });
 }
 
+/**
+ * 409 with a fixed code in `error`, for refusals the dashboard explains in
+ * its own words (for example `newsletter_off` or `no_smtp`).
+ */
+export function refused(code: string, message: string) {
+  return NextResponse.json(errorResponse(code, message), { status: 409 });
+}
+
 export function serverError(context: string, error: unknown) {
   console.error(
     `${context}:`,

@@ -19,7 +19,7 @@ here depends on them.
 | Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `legacy/my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
 | Newsletter: footer sign-up with double opt-in, confirm and unsubscribe pages, dashboard newsletters (list, create, edit, delete) and subscribers (super admins only) | Done |
-| Newsletter sending | Next step: the "senden" button is disabled until then |
+| Newsletter sending: test email, batches with progress, resume, one-click unsubscribe | Done (needs working SMTP) |
 
 The pages were moved without changing markup, classes or CSS: Tailwind 3 +
 DaisyUI 4 with the same `myCulture` theme. At the time of the move, old and
@@ -181,7 +181,27 @@ uploads are refused instead of being written to the server's disk.
   (for editing) and as sanitised HTML (for the email: no scripts, event
   handlers, iframes or `data:` URLs). Subscribers can be searched and
   deleted.
-- **Sending** follows in its own pull request.
+- **Test email** ("Test an mich"): the newsletter goes only to the logged-in
+  super admin, subject marked `[Test]`. Works for drafts and while the
+  newsletter is switched off.
+- **Sending** ("senden"): needs the newsletter switched on and SMTP set up.
+  Starting locks the newsletter and stores one delivery per confirmed
+  subscriber (`NewsletterDelivery`, no copy of the address). The dashboard
+  then sends batches of 10 and shows the progress; the page has to stay
+  open. If it is closed or something fails, "weiter senden" carries on
+  where it stopped. Each delivery is claimed before its email goes out, so
+  two tabs never send the same email twice; a failed email is tried up to 3
+  times. People who unsubscribe in the meantime are skipped.
+- **Every newsletter email** has the unsubscribe link and the Impressum in
+  the footer, a plain-text part, full links for images and pages, and
+  `List-Unsubscribe` / `List-Unsubscribe-Post` headers (RFC 8058), so mail
+  clients can unsubscribe with one click
+  (`POST /api/newsletter/unsubscribe/<token>`).
+- **After sending** the newsletter cannot be edited or sent again; the list
+  shows when and to how many people. "kopieren" creates a new draft from it.
+- **Limits**: the sending account's provider decides how many emails may go
+  out per hour or day. With large lists, send in parts or use a provider
+  for bulk email; the batches make it possible to pause and continue.
 - The Datenschutzerklärung needs a newsletter section before launch; that
   text is for the owner to approve.
 
