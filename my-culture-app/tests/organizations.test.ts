@@ -808,6 +808,24 @@ describe('POST /api/organizations/apply: admin is optional', () => {
     expect(res.status).toBe(400);
     expect(db.organization.create).not.toHaveBeenCalled();
   });
+
+  it('names every refused field, so the form can mark each one', async () => {
+    const form = baseForm();
+    form.set('description', 'kurz');
+    form.set('postalCode', '!');
+    form.set('hasOwnAdmin', 'true');
+    const res = await apply(formRequest('/api/organizations/apply', form));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.errors.map((e: { field: string }) => e.field).sort()).toEqual([
+      'adminEmail',
+      'adminName',
+      'description',
+      'postalCode',
+    ]);
+    // The first message stays for existing callers.
+    expect(typeof body.message).toBe('string');
+  });
 });
 
 describe('organisation admins only manage their own organisation', () => {

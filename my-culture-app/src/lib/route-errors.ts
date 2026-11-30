@@ -7,8 +7,17 @@ import { errorResponse } from './api';
 
 export function validationError(error: z.ZodError) {
   const issue = error.issues[0];
+  // `errors` names every invalid field, so a form can mark each one and show
+  // its own (translated) text; `message` stays for existing callers.
+  const errors = error.issues.map((item) => ({
+    field: item.path.map(String).join('.'),
+    message: item.message,
+  }));
   return NextResponse.json(
-    errorResponse('Validation failed', issue?.message ?? 'Invalid input'),
+    {
+      ...errorResponse('Validation failed', issue?.message ?? 'Invalid input'),
+      errors,
+    },
     { status: 400 }
   );
 }

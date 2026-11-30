@@ -40,6 +40,8 @@ const JoinUs = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  // Field name -> translated error text from the last refused submit.
+  const [fieldErrors, setFieldErrors] = useState({});
   const [logo, setLogo] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
 
@@ -86,7 +88,25 @@ const JoinUs = () => {
       ...prev,
       [e.target.name]: e.target.value,
     }));
+    // The marked error goes away once the field is edited.
+    if (fieldErrors[e.target.name]) {
+      setFieldErrors(({ [e.target.name]: _fixed, ...rest }) => rest);
+    }
   };
+
+  // Accessible error marking for one field (see fieldErrors).
+  const errorProps = (name) =>
+    fieldErrors[name]
+      ? { 'aria-invalid': true, 'aria-describedby': `${name}-error` }
+      : {};
+
+  // red-700: the theme's error red is too light on the white form (axe).
+  const fieldError = (name) =>
+    fieldErrors[name] ? (
+      <p id={`${name}-error`} className="mt-2 text-red-700">
+        {fieldErrors[name]}
+      </p>
+    ) : null;
 
   const handleLogoChange = (e) => {
     const file = e.target.files[0];
@@ -195,16 +215,39 @@ const JoinUs = () => {
           adminEmail: '',
         });
 
+        setFieldErrors({});
         // Reset logo
         setLogo(null);
         setLogoPreview(null);
       }
     } catch (error) {
       console.error('Application submission error:', error);
-      toast.error(
-        error.response?.data?.message ||
-          'Something went wrong. Please try again.'
-      );
+      const { status, data } = error.response ?? {};
+      if (status === 400 && Array.isArray(data?.errors)) {
+        // Show each refused field under the field, in the page language.
+        const marked = {};
+        for (const { field } of data.errors) {
+          marked[field] = t(`joinUs.errors.fields.${field}`, {
+            defaultValue: t('joinUs.errors.invalid'),
+          });
+        }
+        setFieldErrors(marked);
+        toast.error(t('joinUs.errors.checkFields'));
+        // Focus the first refused field once the form is enabled again.
+        const first = data.errors[0]?.field;
+        setTimeout(() => {
+          document.querySelector(`main [name="${first}"]`)?.focus();
+        });
+      } else if (status === 409) {
+        setFieldErrors({ email: t('joinUs.errors.duplicateEmail') });
+        toast.error(t('joinUs.errors.duplicateEmail'));
+      } else if (status === 429) {
+        toast.error(t('joinUs.errors.tooMany'));
+      } else if (status === 413) {
+        toast.error(t('joinUs.errors.logoTooLarge'));
+      } else {
+        toast.error(t('joinUs.errors.generic'));
+      }
     } finally {
       setLoading(false);
     }
@@ -319,6 +362,7 @@ const JoinUs = () => {
                   <input
                     type="text"
                     name="organizationName"
+                    {...errorProps('organizationName')}
                     value={formData.organizationName}
                     onChange={handleChange}
                     required
@@ -326,6 +370,7 @@ const JoinUs = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder={t('joinUs.form.organizationName')}
                   />
+                  {fieldError('organizationName')}
                 </div>
 
                 <div>
@@ -338,6 +383,7 @@ const JoinUs = () => {
                   <select
                     id="organizationType"
                     name="organizationType"
+                    {...errorProps('organizationType')}
                     value={formData.organizationType}
                     onChange={handleChange}
                     required
@@ -350,6 +396,7 @@ const JoinUs = () => {
                       </option>
                     ))}
                   </select>
+                  {fieldError('organizationType')}
                 </div>
               </div>
 
@@ -428,6 +475,7 @@ const JoinUs = () => {
                 </label>
                 <textarea
                   name="description"
+                  {...errorProps('description')}
                   value={formData.description}
                   onChange={handleChange}
                   required
@@ -435,6 +483,7 @@ const JoinUs = () => {
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder={t('joinUs.form.descriptionPlaceholder')}
                 />
+                {fieldError('description')}
               </div>
 
               {/* Contact Information */}
@@ -446,11 +495,13 @@ const JoinUs = () => {
                   <input
                     type="text"
                     name="contactPerson"
+                    {...errorProps('contactPerson')}
                     value={formData.contactPerson}
                     onChange={handleChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder={t('joinUs.form.contactPerson')}
                   />
+                  {fieldError('contactPerson')}
                 </div>
 
                 <div>
@@ -460,11 +511,13 @@ const JoinUs = () => {
                   <input
                     type="email"
                     name="email"
+                    {...errorProps('email')}
                     value={formData.email}
                     onChange={handleChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder="contact@ihreorganisation.de"
                   />
+                  {fieldError('email')}
                 </div>
               </div>
 
@@ -476,11 +529,13 @@ const JoinUs = () => {
                   <input
                     type="tel"
                     name="phone"
+                    {...errorProps('phone')}
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder="+49 123 456789"
                   />
+                  {fieldError('phone')}
                 </div>
 
                 <div>
@@ -490,11 +545,13 @@ const JoinUs = () => {
                   <input
                     type="url"
                     name="website"
+                    {...errorProps('website')}
                     value={formData.website}
                     onChange={handleChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder="https://ihreorganisation.de"
                   />
+                  {fieldError('website')}
                 </div>
               </div>
 
@@ -511,6 +568,7 @@ const JoinUs = () => {
                     type="text"
                     id="street"
                     name="street"
+                    {...errorProps('street')}
                     value={formData.street}
                     onChange={handleChange}
                     required
@@ -518,6 +576,7 @@ const JoinUs = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder={t('joinUs.form.streetPlaceholder')}
                   />
+                  {fieldError('street')}
                 </div>
 
                 <div>
@@ -531,6 +590,7 @@ const JoinUs = () => {
                     type="text"
                     id="postalCode"
                     name="postalCode"
+                    {...errorProps('postalCode')}
                     value={formData.postalCode}
                     onChange={handleChange}
                     required
@@ -538,6 +598,7 @@ const JoinUs = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder="10115"
                   />
+                  {fieldError('postalCode')}
                 </div>
 
                 <div>
@@ -551,6 +612,7 @@ const JoinUs = () => {
                     type="text"
                     id="city"
                     name="city"
+                    {...errorProps('city')}
                     value={formData.city}
                     onChange={handleChange}
                     required
@@ -558,6 +620,7 @@ const JoinUs = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder={t('joinUs.form.cityPlaceholder')}
                   />
+                  {fieldError('city')}
                 </div>
               </div>
 
@@ -570,6 +633,7 @@ const JoinUs = () => {
                   <input
                     type="number"
                     name="establishedYear"
+                    {...errorProps('establishedYear')}
                     value={formData.establishedYear}
                     onChange={handleChange}
                     min="1800"
@@ -577,6 +641,7 @@ const JoinUs = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder="2020"
                   />
+                  {fieldError('establishedYear')}
                 </div>
 
                 <div>
@@ -586,11 +651,13 @@ const JoinUs = () => {
                   <input
                     type="text"
                     name="memberCount"
+                    {...errorProps('memberCount')}
                     value={formData.memberCount}
                     onChange={handleChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder={t('joinUs.form.memberCountPlaceholder')}
                   />
+                  {fieldError('memberCount')}
                 </div>
               </div>
 
@@ -601,12 +668,14 @@ const JoinUs = () => {
                 </label>
                 <textarea
                   name="programs"
+                  {...errorProps('programs')}
                   value={formData.programs}
                   onChange={handleChange}
                   rows={3}
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder={t('joinUs.form.programsPlaceholder')}
                 />
+                {fieldError('programs')}
               </div>
 
               <div>
@@ -615,12 +684,14 @@ const JoinUs = () => {
                 </label>
                 <textarea
                   name="goals"
+                  {...errorProps('goals')}
                   value={formData.goals}
                   onChange={handleChange}
                   rows={3}
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder={t('joinUs.form.goalsPlaceholder')}
                 />
+                {fieldError('goals')}
               </div>
 
               <div>
@@ -629,12 +700,14 @@ const JoinUs = () => {
                 </label>
                 <textarea
                   name="additionalInfo"
+                  {...errorProps('additionalInfo')}
                   value={formData.additionalInfo}
                   onChange={handleChange}
                   rows={3}
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder={t('joinUs.form.additionalInfoPlaceholder')}
                 />
+                {fieldError('additionalInfo')}
               </div>
 
               {/* Admin User Information */}
@@ -679,12 +752,14 @@ const JoinUs = () => {
                         <input
                           type="text"
                           name="adminName"
+                          {...errorProps('adminName')}
                           value={formData.adminName}
                           onChange={handleChange}
                           required
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                           placeholder={t('joinUs.form.adminNamePlaceholder')}
                         />
+                        {fieldError('adminName')}
                       </div>
 
                       <div>
@@ -694,12 +769,14 @@ const JoinUs = () => {
                         <input
                           type="email"
                           name="adminEmail"
+                          {...errorProps('adminEmail')}
                           value={formData.adminEmail}
                           onChange={handleChange}
                           required
                           className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                           placeholder={t('joinUs.form.adminEmailPlaceholder')}
                         />
+                        {fieldError('adminEmail')}
                       </div>
                     </div>
 
