@@ -14,9 +14,10 @@ const Footer = () => {
         <div className="max-w-screen-xl mx-auto md:px-12 lg:px-16 py-8">
           <div className="flex flex-col md:flex-row justify-between gap-8 text-center md:text-left">
             <div className="flex-1">
-              <h1 className="text-4xl font-bold text-primary">
+              {/* h2: each page has its own h1; the footer is a section. */}
+              <h2 className="text-4xl font-bold text-primary">
                 {t('footer.stayConnected')}
-              </h1>
+              </h2>
               <p className="text-lg font-medium mt-2">
                 {t('footer.connectDescription')}
               </p>

@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import OrganizationCard from './OrganizationCards';
 import axios from 'axios';
+import { FaBuilding } from 'react-icons/fa6';
 
 const OrganizationList = () => {
   const { t } = useTranslation();
@@ -95,7 +96,10 @@ const OrganizationList = () => {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5 }}
               >
-                <div className="text-gray-400 text-6xl mb-4">🏢</div>
+                <FaBuilding
+                  className="text-gray-400 text-6xl mb-4 mx-auto"
+                  aria-hidden="true"
+                />
                 <h3 className="text-xl font-semibold text-gray-600 mb-2">
                   {t('organizations.noOrganizations')}
                 </h3>
