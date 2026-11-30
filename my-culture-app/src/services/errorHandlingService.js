@@ -329,7 +329,7 @@ class ErrorHandlingService {
 
     // Console log in development
     if (process.env.NODE_ENV === 'development') {
-      console.group(`🚨 ${title}`);
+      console.group(`Error: ${title}`);
       console.error('Error:', error);
       console.log('Context:', context);
       console.log('Full Error Entry:', errorEntry);
