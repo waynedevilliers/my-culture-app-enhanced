@@ -9,7 +9,8 @@ Platform of Culture Academy e. V. (grow) for cultural organisations: public orga
 | [`my-culture-app/`](my-culture-app/) | **The app.** One Next.js project with pages and API together (Prisma + PostgreSQL). This is what runs in production. |
 | [`legacy/`](legacy/) | The previous Express backend (`my-culture-backend`) and Vite frontend (`my-culture-frontend`), plus their deploy script. Not in use; kept for reference only. |
 
-Everything about setup, development, tests and deployment is in [`my-culture-app/README.md`](my-culture-app/README.md).
+- **What the app does**, page by page (homepage, organisations, Join us, certificates, dashboard, newsletter): [`my-culture-app/docs/FEATURES.md`](my-culture-app/docs/FEATURES.md)
+- **Setup, development, tests and deployment:** [`my-culture-app/README.md`](my-culture-app/README.md)
 
 ## Quick start
 
@@ -27,6 +28,8 @@ npm run dev                  # http://localhost:3000
 
 - App: https://my-culture-app.vercel.app (Vercel project `my-culture-app`, root directory `my-culture-app`)
 - Pull requests get a preview deployment; `main` deploys to production.
+- **Coming-soon mode is on:** production shows only a holding page (plus Impressum and Datenschutz) until launch. The full site runs locally and on previews.
+- **The newsletter is switched off** until email works and the Datenschutzerklärung covers it. A super admin turns it on in Dashboard > Newsletter; no redeploy needed.
 
 ## Contributing
 

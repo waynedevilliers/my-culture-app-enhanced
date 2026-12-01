@@ -5,6 +5,19 @@ The replacement for `my-culture-backend` (Express) and `my-culture-frontend`
 projects are kept for reference in `legacy/` at the repository root; nothing
 here depends on them.
 
+What every page and dashboard screen does, in plain words:
+[`docs/FEATURES.md`](docs/FEATURES.md).
+
+## Current state
+
+- Production runs in **coming-soon mode** (see "Coming-soon mode"): only the
+  holding page, Impressum and Datenschutz are public.
+- The **newsletter is switched off** on production and stays off until email
+  works and the Datenschutzerklärung has a newsletter section. To turn it
+  on: Dashboard > Newsletter > switch (super admin). No redeploy needed.
+- **Email** is configured but the SMTP login is refused, so no email goes
+  out yet; links are shown in the dashboard to copy instead.
+
 ## Status
 
 | Area | State |
@@ -18,8 +31,8 @@ here depends on them.
 | Users (`/api/users`): list (scoped for organisation admins), super admin edit and delete, own profile and password (`/api/users/update`) | Done |
 | Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `legacy/my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
-| Newsletter: footer sign-up with double opt-in, confirm and unsubscribe pages, dashboard newsletters (list, create, edit, delete) and subscribers (super admins only) | Done |
-| Newsletter sending: test email, batches with progress, resume, one-click unsubscribe | Done (needs working SMTP) |
+| Newsletter: on/off switch, footer sign-up with double opt-in, confirm and unsubscribe pages, dashboard newsletters (list, create, edit, delete) and subscribers (super admins only) | Done; **switched off** on production for now |
+| Newsletter sending: test email, batches with progress, resume, one-click unsubscribe | Done (needs working SMTP); switched off with the newsletter |
 
 The pages were moved without changing markup, classes or CSS: Tailwind 3 +
 DaisyUI 4 with the same `myCulture` theme. At the time of the move, old and
@@ -142,6 +155,7 @@ Rate limits (`src/lib/rate-limit.ts`, rate-limiter-flexible) answer 429 with
 | Login | 5 failed attempts per email and address, 30 per address, per 15 minutes; a successful login clears the email counter |
 | Join us (`/api/organizations/apply`) | 10 applications per address per hour |
 | Set password | 10 attempts per address per 15 minutes |
+| Newsletter sign-up | 10 per address per hour |
 
 Counters are stored in PostgreSQL (table `RateLimiterFlexible`), so they
 hold across serverless instances and need nothing extra when self-hosted.
@@ -158,6 +172,9 @@ production `BLOB_READ_WRITE_TOKEN` (Vercel Blob) is required; without it
 uploads are refused instead of being written to the server's disk.
 
 ## Newsletter
+
+**Currently switched off on production.** Keep it off until SMTP works and
+the Datenschutzerklärung has a newsletter section.
 
 - **On/off switch** (Dashboard > Newsletter, super admins only). **Off by
   default.** Off hides the footer form and refuses sign-ups and
@@ -397,6 +414,21 @@ has notes and screenshots in `docs/`.
 
 | PR | Change | Docs |
 | --- | --- | --- |
+| #55 | Newsletter sending: batches with progress, "Test an mich", resume, one-click unsubscribe; sent newsletters locked, "kopieren" makes a new draft | `docs/newsletter/` |
+| #54 | End-to-end tests for the whole newsletter subscriber journey | |
+| #53 | Field errors on Join us shown next to each field; larger tap areas in the footer | `docs/join-us-errors/` |
+| #52 | One `h1` per page; icons instead of emojis in the footer headings | `docs/footer-icons/` |
+| #51 | Dead code removed, dependencies tidied | |
+| #50 | Related changes saved in one database transaction | |
+| #49 | Stricter login counting and input length limits | |
+| #48 | Role and account read from the database on every request; a password change ends other sessions | |
+| #47 | Newsletter on/off switch in the dashboard, off by default | `docs/newsletter/` |
+| #46 | Coming-soon mode for production | `docs/coming-soon/` |
+| #45 | Newsletter sign-up in the footer with double opt-in; newsletters and subscribers in the dashboard | `docs/newsletter/` |
+| #44 | Security headers and rate limits | |
+| #43 | Pages fit 320px screens | `docs/overflow/` |
+| #42 | Mobile check, privacy scan and Lighthouse configuration | |
+| #41 | READMEs updated to the current setup | |
 | #40 | `npm run seed:demo`: six demo organisations with images and certificates (see Setup) | `docs/demo-content/` |
 | #39 | Old backend and frontend moved into `legacy/`; their Vercel projects disconnected from the repo | |
 | #38 | No page is wider than the screen: heading spacing on the start page, hyphenation on Join us; an e2e test checks every public page | `docs/overflow/` |
@@ -406,5 +438,5 @@ has notes and screenshots in `docs/`.
 
 Open points: the Datenschutzerklärung still describes Usercentrics, a
 contact form and eCommerce, and does not yet mention Vercel, Neon, Blob or
-browser storage, so it needs the owner's review. Email needs working SMTP
-credentials. The newsletter API is not moved yet.
+browser storage, and has no newsletter section yet, so it needs the
+owner's review. Email needs working SMTP credentials.
