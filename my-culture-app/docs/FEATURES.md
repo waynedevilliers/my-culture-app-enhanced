@@ -22,9 +22,9 @@ There are no public user accounts: only admins log in.
 - **The newsletter is switched off.** The code is in place and tested, but
   the footer sign-up is hidden and sign-ups are refused. It stays off until
   email works and the Datenschutzerklärung has a newsletter section.
-- **Email is not working yet** (the SMTP login is refused). Everything that
-  would send an email still works: the dashboard shows the link to copy
-  instead.
+- **Email is not working yet** (the SMTP login is refused). Set-password and
+  certificate links can be copied from the dashboard instead. Newsletter
+  confirmation and sending need working SMTP.
 
 ## Roles
 
@@ -86,7 +86,9 @@ programmes, goals, additional information and an optional image. A checkbox
 shown next to each field.
 
 The application is saved as pending and unpublished; a super admin then
-approves or rejects it in the dashboard. Nothing is emailed yet.
+approves or rejects it in the dashboard. Submitting sends no email. When a
+super admin approves or rejects it, the organisation is emailed (a
+rejection with the notes), once SMTP works.
 
 ### Certificate page (`/certificates/<code>`)
 
@@ -150,7 +152,8 @@ The grow logo and the number of users.
   (total, pending, approved). Approving publishes the organisation and, if
   it asked for its own admin, creates that admin's account and a set-password
   link. The link is emailed when email works; otherwise it is shown with a
-  copy button.
+  copy button. Approving and rejecting also email the organisation (its
+  own email, else the admin's); a rejection includes the notes.
 - **New organisation** (super admin): create an organisation directly; it is
   approved at once.
 
@@ -210,6 +213,7 @@ working.
 | Email | When | Without SMTP |
 | --- | --- | --- |
 | Set-password link | An organisation gets its own admin | Link shown in the dashboard to copy |
+| Application approved / rejected | A super admin decides a Join us application; sent to the organisation's email, else the admin's | Not sent |
 | Certificate link | "Senden" on a certificate or recipient | Links shown in the dashboard to copy |
 | Newsletter confirmation | Someone signs up in the footer | Sign-up cannot be confirmed |
 | Newsletter | "senden" or "Test an mich" | Sending is refused with a message |
@@ -235,7 +239,7 @@ of the [README](../README.md).
 - The figures on the homepage and the organisation page, and the programme
   and activity cards on the organisation page (fixed text).
 - The Help page (empty).
-- Emails to applicants about their Join us application.
+- No confirmation email when a Join us application is submitted.
 - Colour contrast: the brand orange and some grey text are below WCAG AA in
   places; changing them is a design decision for the owner.
 

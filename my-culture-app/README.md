@@ -16,7 +16,8 @@ What every page and dashboard screen does, in plain words:
   works and the Datenschutzerklärung has a newsletter section. To turn it
   on: Dashboard > Newsletter > switch (super admin). No redeploy needed.
 - **Email** is configured but the SMTP login is refused, so no email goes
-  out yet; links are shown in the dashboard to copy instead.
+  out yet. Set-password and certificate links can be copied from the
+  dashboard instead. Newsletter confirmation and sending need working SMTP.
 
 ## Status
 
