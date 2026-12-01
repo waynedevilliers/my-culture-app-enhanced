@@ -54,6 +54,7 @@ temp/
 # Documentation files (exclude from remote repo except README.md)
 *.md
 !README.md
+!my-culture-app/docs/FEATURES.md
 !legacy/my-culture-backend/README.md
 !legacy/my-culture-frontend/README.md
 .aider*
