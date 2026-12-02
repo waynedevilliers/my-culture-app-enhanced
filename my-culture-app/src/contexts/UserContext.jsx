@@ -37,7 +37,7 @@ export function UserProvider({ children }) {
 
   async function login(payload) {
     try {
-      const response = await axios.post(API + '/api/auth/login', payload);
+      const response = await axios.post('/api/auth/login', payload);
       setUser(toUiUser(response.data.data.user));
       localStorage.setItem('token', response.data.data.token);
       return { success: true };
@@ -59,7 +59,7 @@ export function UserProvider({ children }) {
     const token = localStorage.getItem('token');
     if (token) {
       axios
-        .get(API + '/api/auth/me', {
+        .get('/api/auth/me', {
           headers: authHeaders(),
         })
         .then(({ data }) => {
