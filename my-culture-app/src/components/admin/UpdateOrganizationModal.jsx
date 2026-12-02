@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
+import { authHeaders } from '@/lib/auth-headers';
 
 const UpdateOrganizationModal = ({ organization, onClose, onUpdated }) => {
   const [loading, setLoading] = useState(false);
@@ -47,15 +48,9 @@ const UpdateOrganizationModal = ({ organization, onClose, onUpdated }) => {
         imageData.append('image', formData.image);
         imageData.append('name', formData.image.name);
 
-        const uploadResponse = await axios.post(
-          (process.env.NEXT_PUBLIC_BACKEND ?? '') + '/api/file/upload',
-          imageData,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem('token')}`,
-            },
-          }
-        );
+        const uploadResponse = await axios.post('/api/file/upload', imageData, {
+          headers: authHeaders(),
+        });
 
         imageId = uploadResponse.data.id;
       }
@@ -70,15 +65,9 @@ const UpdateOrganizationModal = ({ organization, onClose, onUpdated }) => {
         imageId: imageId,
       };
 
-      await axios.put(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/${organization.id}`,
-        updatePayload,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      );
+      await axios.put(`/api/organizations/${organization.id}`, updatePayload, {
+        headers: authHeaders(),
+      });
 
       toast.success('Organization updated successfully');
       onUpdated();

@@ -3,8 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import axios from 'axios';
 import { getUserInitials } from '../utils/userUtils.js';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
+import { authHeaders } from '@/lib/auth-headers';
 
 // The API uses ADMIN / SUPER_ADMIN; the UI was written for admin / superAdmin.
 const UI_ROLES = {
@@ -61,9 +60,7 @@ export function UserProvider({ children }) {
     if (token) {
       axios
         .get(API + '/api/auth/me', {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         })
         .then(({ data }) => {
           setUser(toUiUser(data.data));

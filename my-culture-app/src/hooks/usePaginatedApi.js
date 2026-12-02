@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { authHeaders } from '@/lib/auth-headers';
 
 export const usePaginatedApi = (endpoint, options = {}) => {
   const [data, setData] = useState([]);
@@ -57,16 +58,11 @@ export const usePaginatedApi = (endpoint, options = {}) => {
 
       const config = includeAuth
         ? {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem('token')}`,
-            },
+            headers: authHeaders(),
           }
         : {};
 
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api${endpoint}?${params}`,
-        config
-      );
+      const response = await axios.get(`/api${endpoint}?${params}`, config);
 
       const {
         results,
@@ -134,16 +130,11 @@ export const usePaginatedApi = (endpoint, options = {}) => {
         const { endpoint, includeAuth } = optionsRef.current;
         const config = includeAuth
           ? {
-              headers: {
-                Authorization: `Bearer ${localStorage.getItem('token')}`,
-              },
+              headers: authHeaders(),
             }
           : {};
 
-        await axios.delete(
-          `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api${endpoint}/${id}`,
-          config
-        );
+        await axios.delete(`/api${endpoint}/${id}`, config);
         toast.success('Item deleted successfully');
         refresh();
       } catch (error) {

@@ -5,8 +5,6 @@ import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@/lib/router';
 
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-
 // Newsletter sign-up in the footer. Double opt-in: the server emails a
 // confirmation link; the address gets newsletters only after confirming.
 // Shown only while a super admin has the newsletter switched on.
@@ -21,7 +19,7 @@ const NewsletterSignup = () => {
   useEffect(() => {
     let cancelled = false;
     axios
-      .get(`${API}/api/newsletter/status`)
+      .get(`/api/newsletter/status`)
       .then(({ data }) => {
         if (!cancelled) setEnabled(data?.enabled === true);
       })
@@ -36,7 +34,7 @@ const NewsletterSignup = () => {
     e.preventDefault();
     setStatus('sending');
     try {
-      await axios.post(`${API}/api/newsletter/subscribe`, {
+      await axios.post(`/api/newsletter/subscribe`, {
         email,
         website,
         language: i18n.language?.startsWith('en') ? 'en' : 'de',

@@ -8,6 +8,7 @@ import AssignAdminModal from './AssignAdminModal.jsx';
 import AdminLinkDialog from './AdminLinkDialog.jsx';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../contexts/UserContext.jsx';
+import { authHeaders } from '@/lib/auth-headers';
 
 const OrganizationList = () => {
   const { user } = useUser();
@@ -26,16 +27,9 @@ const OrganizationList = () => {
 
   const fetchOrganizations = () => {
     axios
-      .get(
-        (process.env.NEXT_PUBLIC_BACKEND ?? '') +
-          '/api/organizations?page=' +
-          page,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      )
+      .get('/api/organizations?page=' + page, {
+        headers: authHeaders(),
+      })
       .then(({ data }) => {
         setOrganizations(data.results);
         setPages(data.totalPages);
@@ -58,15 +52,9 @@ const OrganizationList = () => {
     };
 
     axios
-      .put(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/${organization.id}`,
-        data,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      )
+      .put(`/api/organizations/${organization.id}`, data, {
+        headers: authHeaders(),
+      })
       .then(() => {
         void fetchOrganizations();
       })
@@ -77,14 +65,9 @@ const OrganizationList = () => {
 
   const handleDelete = (organizationId) => {
     axios
-      .delete(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/${organizationId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      )
+      .delete(`/api/organizations/${organizationId}`, {
+        headers: authHeaders(),
+      })
       .then(() => {
         toast.success(t('admin.messages.organizationDeletedSuccess'));
         fetchOrganizations();

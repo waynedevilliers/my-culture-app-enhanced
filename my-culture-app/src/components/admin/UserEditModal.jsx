@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { authHeaders } from '@/lib/auth-headers';
 
 const UserEditModal = ({ user, onClose, onSuccess }) => {
   const { t } = useTranslation();
@@ -62,16 +63,12 @@ const UserEditModal = ({ user, onClose, onSuccess }) => {
     setLoading(true);
 
     try {
-      await axios.put(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/users/${user.id}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      await axios.put(`/api/users/${user.id}`, formData, {
+        headers: {
+          ...authHeaders(),
+          'Content-Type': 'application/json',
+        },
+      });
 
       toast.success(t('admin.messages.userUpdateSuccess'));
       onSuccess();

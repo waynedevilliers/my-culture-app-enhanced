@@ -4,11 +4,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem('token')}`,
-});
+import { authHeaders } from '@/lib/auth-headers';
 
 // Recipients of one certificate with their private links: copy, open,
 // send again, turn a link off or on again.
@@ -40,7 +36,7 @@ const CertificateRecipientsDialog = ({ certificate, onClose, onChanged }) => {
     setBusy(recipient.id);
     try {
       await axios.patch(
-        `${API}/api/certificates/${certificate.id}/recipients/${recipient.id}`,
+        `/api/certificates/${certificate.id}/recipients/${recipient.id}`,
         { revoked },
         { headers: authHeaders() }
       );
@@ -56,7 +52,7 @@ const CertificateRecipientsDialog = ({ certificate, onClose, onChanged }) => {
     setBusy(recipient.id);
     try {
       const { data } = await axios.post(
-        `${API}/api/certificates/${certificate.id}/send`,
+        `/api/certificates/${certificate.id}/send`,
         { recipientIds: [recipient.id] },
         { headers: authHeaders() }
       );
