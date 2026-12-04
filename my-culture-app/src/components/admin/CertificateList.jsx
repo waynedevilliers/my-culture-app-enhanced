@@ -13,11 +13,7 @@ import {
   FaTriangleExclamation,
 } from 'react-icons/fa6';
 import CertificateRecipientsDialog from './CertificateRecipientsDialog.jsx';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem('token')}`,
-});
+import { authHeaders } from '@/lib/auth-headers';
 
 const CertificatesList = () => {
   const { t } = useTranslation();
@@ -35,7 +31,7 @@ const CertificatesList = () => {
 
   const fetchCertificates = useCallback(() => {
     axios
-      .get(`${API}/api/certificates`, {
+      .get(`/api/certificates`, {
         params: { page, search },
         headers: authHeaders(),
       })
@@ -62,7 +58,7 @@ const CertificatesList = () => {
     setSendingId(certificate.id);
     try {
       const { data } = await axios.post(
-        `${API}/api/certificates/${certificate.id}/send`,
+        `/api/certificates/${certificate.id}/send`,
         {},
         { headers: authHeaders() }
       );
@@ -106,7 +102,7 @@ const CertificatesList = () => {
     }
 
     axios
-      .delete(`${API}/api/certificates/${certificate.id}`, {
+      .delete(`/api/certificates/${certificate.id}`, {
         headers: authHeaders(),
       })
       .then(() => {

@@ -5,11 +5,7 @@ import { toast } from 'react-toastify';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@/lib/router';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem('token')}`,
-});
+import { authHeaders } from '@/lib/auth-headers';
 
 // After this many batches without progress the page stops and asks to try
 // again later.
@@ -43,7 +39,7 @@ const NewsletterList = () => {
 
   const fetchNewsletters = useCallback(() => {
     axios
-      .get(`${API}/api/newsletters`, {
+      .get(`/api/newsletters`, {
         params: { page, search },
         headers: authHeaders(),
       })
@@ -80,7 +76,7 @@ const NewsletterList = () => {
       return;
     }
     try {
-      await axios.delete(`${API}/api/newsletters/${newsletter.id}`, {
+      await axios.delete(`/api/newsletters/${newsletter.id}`, {
         headers: authHeaders(),
       });
       toast.success(t('admin.newsletter.deleted'));
@@ -100,7 +96,7 @@ const NewsletterList = () => {
     setBusy(true);
     try {
       const { data } = await axios.post(
-        `${API}/api/newsletters/${newsletter.id}/test`,
+        `/api/newsletters/${newsletter.id}/test`,
         {},
         { headers: authHeaders() }
       );
@@ -116,7 +112,7 @@ const NewsletterList = () => {
     setBusy(true);
     try {
       const { data } = await axios.post(
-        `${API}/api/newsletters/${newsletter.id}/copy`,
+        `/api/newsletters/${newsletter.id}/copy`,
         {},
         { headers: authHeaders() }
       );
@@ -142,7 +138,7 @@ const NewsletterList = () => {
     }
     setBusy(true);
     setSending({ id: newsletter.id, progress: null });
-    const url = `${API}/api/newsletters/${newsletter.id}/send`;
+    const url = `/api/newsletters/${newsletter.id}/send`;
     const config = { headers: authHeaders() };
     try {
       let { data } = await axios.post(url, {}, config);

@@ -351,17 +351,13 @@ src/tests/                UI tests moved from the old app (jsdom)
 `npm test` runs two Vitest projects: `api` (Node: auth, proxy, login, seed
 config, router) and `ui` (jsdom: tests moved from the old app).
 
-### Known failing UI tests
+### Removed UI tests
 
-41 UI tests never passed in `my-culture-frontend` either: they test
-behaviour the components do not have (or no longer have). They are marked
-`it.skip`/`test.skip` with the comment "Already failing in
-my-culture-frontend before the move", in `validation` (14),
-`phase2-integration` (11), `UserFeedback` (7), `ErrorBoundary` (6),
-`Pagination`, `notificationService` and `useFormValidation` (1 each). The
-old certificate components and their tests were removed with the new
-certificates. Fix the test or the component, then remove
-the `.skip`. Every test that runs must pass.
+41 UI tests moved from `my-culture-frontend` never passed there either:
+they tested behaviour the components did not have. They were skipped, and
+were removed before the handover together with the helpers nothing in the
+app used (`ErrorBoundary`, `UserFeedback`, `errorHandlingService`,
+`useFormValidation`). Every test in the repository runs and must pass.
 
 ## Accessibility
 

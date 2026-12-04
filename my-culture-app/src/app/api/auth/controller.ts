@@ -128,7 +128,6 @@ export async function getMe(req: Request) {
         phone: true,
         organizationId: true,
         verified: true,
-        newsletter: true,
         createdAt: true,
         updatedAt: true,
       },

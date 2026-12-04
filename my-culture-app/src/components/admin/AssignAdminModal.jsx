@@ -4,6 +4,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { authHeaders } from '@/lib/auth-headers';
 
 // Super admin assigns (or replaces) the admin of an organisation.
 const AssignAdminModal = ({ organization, onClose, onAssigned }) => {
@@ -17,12 +18,10 @@ const AssignAdminModal = ({ organization, onClose, onAssigned }) => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/${organization.id}/admin`,
+        `/api/organizations/${organization.id}/admin`,
         { name, email },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         }
       );
       onAssigned(response.data.data);

@@ -27,9 +27,7 @@ const OrganizationDetails = () => {
   useEffect(() => {
     const fetchOrganization = async () => {
       try {
-        const response = await axios.get(
-          `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/${id}`
-        );
+        const response = await axios.get(`/api/organizations/${id}`);
         setOrganization(response.data);
       } catch (err) {
         setError(err.response?.data?.message || 'Organization not found');

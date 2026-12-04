@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import { authHeaders } from '@/lib/auth-headers';
 
 const Dashboard = () => {
   const { t } = useTranslation();
@@ -12,11 +13,9 @@ const Dashboard = () => {
 
   const fetchUsers = async () => {
     const payload = {
-      url: `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/users`,
+      url: `/api/users`,
       config: {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
+        headers: authHeaders(),
       },
     };
 
@@ -36,68 +35,6 @@ const Dashboard = () => {
       setLoading(false);
     }
   };
-
-  {
-    /*
-  const fetchEvents = async () => {
-    const payload = {
-      url: `${(process.env.NEXT_PUBLIC_BACKEND ?? "")}/api/events`,
-      config: {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      },
-    };
-
-    try {
-      setLoading(true);
-      axios
-        .get(payload.url, payload.config)
-        .then((res) => {
-          setEvents(res.data);
-        })
-        .catch(() => {
-          toast.error("Something went wrong. Please try again later.");
-        });
-    } catch {
-      toast.error("Something went wrong. Please try again later.");
-    } finally {
-      setLoading(false);
-    }
-  };
-*/
-  }
-
-  {
-    /*
-  const fetchSubscribers = async () => {
-    const payload = {
-      url: `${(process.env.NEXT_PUBLIC_BACKEND ?? "")}/api/subscribers`,
-      config: {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      },
-    };
-
-    try {
-      setLoading(true);
-      axios
-        .get(payload.url, payload.config)
-        .then((res) => {
-          setSubscribers(res.data);
-        })
-        .catch(() => {
-          toast.error("Something went wrong. Please try again later.");
-        });
-    } catch {
-      toast.error("Something went wrong. Please try again later.");
-    } finally {
-      setLoading(false);
-    }
-  };
-   */
-  }
 
   useEffect(() => {
     void fetchUsers();
@@ -124,22 +61,6 @@ const Dashboard = () => {
             </h2>
           </div>
         )}
-
-        {/* 
-        {events && (
-          <div className="flex flex-col justify-center items-center gap-4">
-            <h2 className="text-2xl text-neutral opacity-80 font-bold">Events: {events.totalCount}</h2>
-          </div>
-        )}
-          */}
-
-        {/* 
-        {subscribers && (
-          <div className="flex flex-col justify-center items-center gap-4">
-            <h2 className="text-2xl text-neutral opacity-80 font-bold">Subscribers: {subscribers.totalCount}</h2>
-          </div>
-        )}
-*/}
       </div>
     </section>
   );

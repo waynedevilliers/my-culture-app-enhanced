@@ -124,9 +124,6 @@ const Navigation = () => {
                 <li>
                   <LanguageSwitcher />
                 </li>
-                {/*<li>*/}
-                {/*  <NavLink to="/blog" className={({ isActive }) => isActive ? "text-primary" : ""}>Blog</NavLink>*/}
-                {/*</li>*/}
                 {user ? (
                   <>
                     <li>
@@ -196,7 +193,6 @@ const Navigation = () => {
                 aria-hidden="true"
                 className="drawer-overlay"
               ></label>
-              {/* The orange frame is drawn with ::before, so the list only holds <li>. */}
               <ul className="menu gap-4 w-64 bg-neutral text-gray-200 min-h-full sm:w-80 p-4 relative before:content-[''] before:absolute before:h-[98%] before:w-[92%] before:right-2 before:top-2 before:border-r-4 before:border-t-4 before:border-primary">
                 <li className="self-center">
                   <NavLink
@@ -226,10 +222,6 @@ const Navigation = () => {
                     {t('nav.home')}
                   </NavLink>
                 </li>
-                {/*<li>*/}
-                {/*  <NavLink to="/events" onClick={drawerHandler} className={({ isActive }) => isActive ? "text-primary" : ""}>*/}
-                {/*    <span className="text-2xl"><FaMusic /></span>Events</NavLink>*/}
-                {/*</li>*/}
                 <li>
                   <NavLink
                     to="/organizations"
@@ -261,10 +253,6 @@ const Navigation = () => {
                 <li className="mt-4">
                   <LanguageSwitcher />
                 </li>
-                {/*<li>*/}
-                {/*  <NavLink to="/blog" onClick={drawerHandler} className={({ isActive }) => isActive ? "text-primary" : ""}>*/}
-                {/*    <span className="text-2xl"><FaNewspaper /></span>Blog</NavLink>*/}
-                {/*</li>*/}
                 {/* Separator as <li> so the list only holds list items. bg-transparent
               and opacity-100 undo DaisyUI's style for empty menu items. */}
                 <li

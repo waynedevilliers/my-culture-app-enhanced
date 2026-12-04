@@ -6,6 +6,7 @@ import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import AdminLinkDialog from './AdminLinkDialog.jsx';
 import { FaCheck, FaXmark, FaEye, FaClock } from 'react-icons/fa6';
+import { authHeaders } from '@/lib/auth-headers';
 
 const OrganizationApplicationsList = () => {
   const { t } = useTranslation();
@@ -18,14 +19,9 @@ const OrganizationApplicationsList = () => {
   const fetchApplications = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/applications`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      );
+      const response = await axios.get(`/api/organizations/applications`, {
+        headers: authHeaders(),
+      });
       setApplications(response.data.data || []);
     } catch (error) {
       console.error('Error fetching applications:', error);
@@ -39,12 +35,10 @@ const OrganizationApplicationsList = () => {
     try {
       setLoading(true);
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/applications/${applicationId}/approve`,
+        `/api/organizations/applications/${applicationId}/approve`,
         {},
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         }
       );
       toast.success(t('admin.applications.approveSuccess'));
@@ -65,12 +59,10 @@ const OrganizationApplicationsList = () => {
     try {
       setLoading(true);
       await axios.post(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/organizations/applications/${applicationId}/reject`,
+        `/api/organizations/applications/${applicationId}/reject`,
         { rejectionNotes },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         }
       );
       toast.success(t('admin.applications.rejectSuccess'));

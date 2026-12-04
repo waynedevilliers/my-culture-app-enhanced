@@ -4,8 +4,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
+import { authHeaders } from '@/lib/auth-headers';
 
 // Switches the newsletter on or off on the website (super admins only).
 // Off hides the footer form and refuses sign-ups; unsubscribing keeps
@@ -17,7 +16,7 @@ const NewsletterSwitch = () => {
 
   useEffect(() => {
     axios
-      .get(`${API}/api/newsletter/status`)
+      .get(`/api/newsletter/status`)
       .then(({ data }) => setEnabled(data.enabled === true))
       .catch(() => toast.error(t('admin.newsletter.switchLoadError')));
   }, []);
@@ -27,12 +26,10 @@ const NewsletterSwitch = () => {
     setSaving(true);
     try {
       const { data } = await axios.put(
-        `${API}/api/newsletters/settings`,
+        `/api/newsletters/settings`,
         { enabled: next },
         {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         }
       );
       setEnabled(data.enabled);

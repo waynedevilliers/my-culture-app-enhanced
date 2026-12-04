@@ -29,10 +29,7 @@ const SetPassword = () => {
     }
     setLoading(true);
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/auth/set-password`,
-        { token, password }
-      );
+      await axios.post(`/api/auth/set-password`, { token, password });
       toast.success(t('setPassword.success'));
       navigate('/');
       document.getElementById('login-form')?.showModal();

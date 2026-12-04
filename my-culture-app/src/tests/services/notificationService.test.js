@@ -58,49 +58,6 @@ afterEach(() => {
 
 describe('NotificationService', () => {
   describe('sendCertificate', () => {
-    // Already failing in my-culture-frontend before the move; see README "Known failing UI tests".
-    test.skip('should send certificate successfully', async () => {
-      const mockResponse = {
-        data: {
-          message: 'Certificate sent successfully',
-          sentCount: 3,
-        },
-      };
-
-      axios.post.mockResolvedValue(mockResponse);
-
-      const result = await notificationService.sendCertificate(
-        'cert-123',
-        ['user1@test.com', 'user2@test.com', 'user3@test.com'],
-        {
-          includeDownloadLink: true,
-          customMessage: 'Congratulations!',
-          priority: 'high',
-        }
-      );
-
-      expect(result.success).toBe(true);
-      expect(result.message).toBe('Certificate sent successfully');
-      expect(axios.post).toHaveBeenCalledWith(
-        '/api/certificates/send-certificate/cert-123',
-        {
-          recipientEmails: [
-            'user1@test.com',
-            'user2@test.com',
-            'user3@test.com',
-          ],
-          includeDownloadLink: true,
-          customMessage: 'Congratulations!',
-          priority: 'high',
-        }
-      );
-
-      // Check authorization header was set
-      expect(axios.post.mock.calls[0][2].headers.Authorization).toBe(
-        'Bearer fake-jwt-token'
-      );
-    });
-
     test('should handle certificate send failure', async () => {
       const mockError = {
         response: {

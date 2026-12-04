@@ -6,6 +6,7 @@ import { FaEnvelope, FaPhone, FaUser, FaKey } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
+import { authHeaders } from '@/lib/auth-headers';
 
 const PersonalInfo = () => {
   const { user, setUser } = useUser();
@@ -24,7 +25,7 @@ const PersonalInfo = () => {
     try {
       setLoading(true);
       const payload = {
-        url: `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/users/update`,
+        url: `/api/users/update`,
         data: {
           firstName: e.target[0].value,
           lastName: e.target[1].value,
@@ -32,9 +33,7 @@ const PersonalInfo = () => {
           phoneNumber: e.target[3].value,
         },
         config: {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         },
       };
 
@@ -76,15 +75,13 @@ const PersonalInfo = () => {
     try {
       setLoading(true);
       const payload = {
-        url: `${process.env.NEXT_PUBLIC_BACKEND ?? ''}/api/users/update`,
+        url: `/api/users/update`,
         data: {
           password: passwordData.currentPassword,
           newPassword: passwordData.newPassword,
         },
         config: {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
+          headers: authHeaders(),
         },
       };
       await axios.put(payload.url, payload.data, payload.config);
