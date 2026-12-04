@@ -202,7 +202,7 @@ themselves. Organisation admins only see the users of their organisation.
 
 Placeholders. Help shows only its title. `/dashboard/calendar` exists but
 has no menu entry; events, locations and categories are hidden for now
-(the old code is in `legacy/my-culture-frontend`, the tables stay in the
+(the old code is in the git tag `legacy-final`, `legacy/my-culture-frontend`; the tables stay in the
 schema).
 
 ## Emails the app sends

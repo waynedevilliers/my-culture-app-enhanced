@@ -7,7 +7,7 @@ Platform of Culture Academy e. V. (grow) for cultural organisations: public orga
 | Folder | What it is |
 | --- | --- |
 | [`my-culture-app/`](my-culture-app/) | **The app.** One Next.js project with pages and API together (Prisma + PostgreSQL). This is what runs in production. |
-| [`legacy/`](legacy/) | The previous Express backend (`my-culture-backend`) and Vite frontend (`my-culture-frontend`), plus their deploy script. Not in use; kept for reference only. |
+| (removed) | The previous Express backend and Vite frontend were in `legacy/`. They are kept in history: tag [`legacy-final`](../../tree/legacy-final/legacy). |
 
 - **What the app does**, page by page (homepage, organisations, Join us, certificates, dashboard, newsletter): [`my-culture-app/docs/FEATURES.md`](my-culture-app/docs/FEATURES.md)
 - **Setup, development, tests and deployment:** [`my-culture-app/README.md`](my-culture-app/README.md)

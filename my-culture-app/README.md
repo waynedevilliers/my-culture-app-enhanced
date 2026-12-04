@@ -2,8 +2,8 @@
 
 The replacement for `my-culture-backend` (Express) and `my-culture-frontend`
 (Vite + React): one Next.js 16 project with pages and API together. The old
-projects are kept for reference in `legacy/` at the repository root; nothing
-here depends on them.
+projects are no longer in the repository; the last version with them is the
+tag `legacy-final` (folder `legacy/`). Nothing here depends on them.
 
 What every page and dashboard screen does, in plain words:
 [`docs/FEATURES.md`](docs/FEATURES.md).
@@ -30,7 +30,7 @@ What every page and dashboard screen does, in plain words:
 | Organisations: public list and detail, Join us applications, dashboard list/create/edit/delete, applications approve/reject | Done |
 | Image upload (`POST /api/file/upload`): Vercel Blob in production, `public/uploads` locally | Done |
 | Users (`/api/users`): list (scoped for organisation admins), super admin edit and delete, own profile and password (`/api/users/update`) | Done |
-| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The code is still in `legacy/my-culture-frontend` and the tables stay in the schema. The "Kalendar" page stays a placeholder. |
+| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The old code is in the tag `legacy-final` (`legacy/my-culture-frontend`). The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
 | Newsletter: on/off switch, footer sign-up with double opt-in, confirm and unsubscribe pages, dashboard newsletters (list, create, edit, delete) and subscribers (super admins only) | Done; **switched off** on production for now |
 | Newsletter sending: test email, batches with progress, resume, one-click unsubscribe | Done (needs working SMTP); switched off with the newsletter |
@@ -402,7 +402,7 @@ pinned through `overrides` in `package.json`.
 - `/test-join-us` (a leftover test page) was not moved.
 - Unused components that no page rendered (gallery, images, subscriber
   list, event map and list, three landing sections) were not kept; they are
-  still in `legacy/my-culture-frontend`.
+  in the tag `legacy-final` (`legacy/my-culture-frontend`).
 - Fixed while adding CI: a third missing icon (`EmptyState`), and
   accessibility: labels for icon-only links and buttons, the menu toggle and
   the organisation type select; the mobile menu list holds only list items.
