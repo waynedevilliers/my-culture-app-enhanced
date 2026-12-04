@@ -4,11 +4,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem('token')}`,
-});
+import { authHeaders } from '@/lib/auth-headers';
 
 // Newsletter subscribers (super admins only). Same table and pagination as
 // the newsletter list.
@@ -25,7 +21,7 @@ const SubscriberList = () => {
 
   const fetchSubscribers = useCallback(() => {
     axios
-      .get(`${API}/api/subscribers`, {
+      .get(`/api/subscribers`, {
         params: { page, search },
         headers: authHeaders(),
       })
@@ -63,7 +59,7 @@ const SubscriberList = () => {
       return;
     }
     try {
-      await axios.delete(`${API}/api/subscribers/${subscriber.id}`, {
+      await axios.delete(`/api/subscribers/${subscriber.id}`, {
         headers: authHeaders(),
       });
       toast.success(t('admin.subscribers.deleted'));

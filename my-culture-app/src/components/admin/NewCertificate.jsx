@@ -7,8 +7,8 @@ import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../contexts/UserContext';
 import CertificateDesign from '../certificate/CertificateDesign';
+import { authHeaders } from '@/lib/auth-headers';
 
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
 const LANGUAGES = ['de', 'en'];
 const COLORS = ['green', 'blue', 'burgundy', 'grey'];
 const MAX_SIGNATURES = 3;
@@ -39,9 +39,9 @@ const NewCertificate = () => {
   // only their own from the same endpoint.
   useEffect(() => {
     axios
-      .get(`${API}/api/organizations`, {
+      .get(`/api/organizations`, {
         params: { limit: 100 },
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+        headers: authHeaders(),
       })
       .then(({ data }) => {
         const results = data.results ?? [];
@@ -90,7 +90,7 @@ const NewCertificate = () => {
     try {
       setLoading(true);
       await axios.post(
-        `${API}/api/certificates`,
+        `/api/certificates`,
         {
           ...form,
           organizationId: form.organizationId || undefined,
@@ -98,7 +98,7 @@ const NewCertificate = () => {
           recipients,
         },
         {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+          headers: authHeaders(),
         }
       );
       toast.success(t('admin.certificates.create.success'));

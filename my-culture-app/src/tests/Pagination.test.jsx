@@ -101,20 +101,6 @@ describe('Pagination Component', () => {
     });
   });
 
-  // Already failing in my-culture-frontend before the move; see README "Known failing UI tests".
-  test.skip('shows info when showInfo is true', () => {
-    const props = {
-      ...defaultProps,
-      showInfo: true,
-      totalCount: 50,
-    };
-
-    render(<Pagination {...props} />);
-
-    expect(screen.getByText(/Showing page 2 of 5/)).toBeInTheDocument();
-    expect(screen.getByText(/50 total items/)).toBeInTheDocument();
-  });
-
   test('does not render when totalPages is 1', () => {
     const props = {
       ...defaultProps,

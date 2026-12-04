@@ -6,11 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@/lib/router';
-
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem('token')}`,
-});
+import { authHeaders } from '@/lib/auth-headers';
 
 // Create a newsletter, or edit one when `newsletterId` is given.
 const NewNewsletter = ({ newsletterId }) => {
@@ -32,7 +28,7 @@ const NewNewsletter = ({ newsletterId }) => {
     if (!newsletterId) return;
     let cancelled = false;
     axios
-      .get(`${API}/api/newsletters/${newsletterId}`, { headers: authHeaders() })
+      .get(`/api/newsletters/${newsletterId}`, { headers: authHeaders() })
       .then(({ data }) => {
         if (cancelled) return;
         if (data.sendStartedAt) {
@@ -75,12 +71,12 @@ const NewNewsletter = ({ newsletterId }) => {
         html: content.current.html,
       };
       if (newsletterId) {
-        await axios.put(`${API}/api/newsletters/${newsletterId}`, data, {
+        await axios.put(`/api/newsletters/${newsletterId}`, data, {
           headers: authHeaders(),
         });
         toast.success(t('admin.newsletter.updated'));
       } else {
-        await axios.post(`${API}/api/newsletters`, data, {
+        await axios.post(`/api/newsletters`, data, {
           headers: authHeaders(),
         });
         toast.success(t('admin.newsletter.created'));

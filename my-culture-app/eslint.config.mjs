@@ -44,6 +44,15 @@ const eslintConfig = defineConfig([
       'react-hooks/preserve-manual-memoization': 'off',
     },
   },
+  {
+    // TypeScript reports unknown names in .ts/.tsx; plain JavaScript needs
+    // this rule, or a missing variable only fails in the browser.
+    files: ['src/**/*.{js,jsx}'],
+    ignores: ['src/tests/**'],
+    rules: {
+      'no-undef': 'error',
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

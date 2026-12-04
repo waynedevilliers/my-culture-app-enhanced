@@ -157,8 +157,6 @@ const JoinUs = () => {
     setLoading(true);
 
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND ?? '';
-
       // Create FormData for file upload
       const formDataToSend = new FormData();
 
@@ -181,7 +179,7 @@ const JoinUs = () => {
       }
 
       const response = await axios.post(
-        `${backendUrl}/api/organizations/apply`,
+        '/api/organizations/apply',
         formDataToSend,
         {
           headers: {

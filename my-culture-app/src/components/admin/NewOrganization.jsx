@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from '@/lib/router';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import { authHeaders } from '@/lib/auth-headers';
 
 const NewOrganization = () => {
   const navigate = useNavigate();
@@ -51,15 +52,9 @@ const NewOrganization = () => {
         imageData.append('image', form.image);
         imageData.append('name', form.image.name);
 
-        const uploadResponse = await axios.post(
-          (process.env.NEXT_PUBLIC_BACKEND ?? '') + '/api/file/upload',
-          imageData,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem('token')}`,
-            },
-          }
-        );
+        const uploadResponse = await axios.post('/api/file/upload', imageData, {
+          headers: authHeaders(),
+        });
 
         imageId = uploadResponse.data.id; // Retrieve image ID from response
       }
@@ -75,15 +70,9 @@ const NewOrganization = () => {
       };
 
       // Send request to create organization
-      await axios.post(
-        (process.env.NEXT_PUBLIC_BACKEND ?? '') + '/api/organizations',
-        organizationPayload,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-        }
-      );
+      await axios.post('/api/organizations', organizationPayload, {
+        headers: authHeaders(),
+      });
 
       toast.success(t('admin.messages.organizationCreateSuccess'));
       navigate('/dashboard/organizations');

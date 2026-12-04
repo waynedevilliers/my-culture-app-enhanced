@@ -4,8 +4,6 @@ import { useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 
-const API = process.env.NEXT_PUBLIC_BACKEND ?? '';
-
 // Pages behind the links in newsletter emails: confirm a subscription or
 // unsubscribe. The action needs a click on the button, so mail scanners that
 // open links do not confirm or unsubscribe anyone.
@@ -40,7 +38,7 @@ const NewsletterAction = ({ action, token }) => {
   const handleClick = async () => {
     setStatus('sending');
     try {
-      await axios.post(`${API}${config.endpoint}`, { token });
+      await axios.post(`${config.endpoint}`, { token });
       setStatus('done');
     } catch (error) {
       const code = error.response?.status;
