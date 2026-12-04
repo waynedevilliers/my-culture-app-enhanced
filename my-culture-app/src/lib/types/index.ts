@@ -10,7 +10,6 @@ export interface User {
   lastName: string;
   password: string;
   role: Role;
-  newsletter: boolean;
   verified: boolean;
   createdAt: Date;
   updatedAt: Date;
