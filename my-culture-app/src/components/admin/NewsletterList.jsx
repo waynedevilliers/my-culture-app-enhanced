@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@/lib/router';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 // After this many batches without progress the page stops and asks to try
 // again later.
@@ -49,12 +50,12 @@ const NewsletterList = () => {
         setHasNextPage(data.hasNextPage);
         setHasPreviousPage(data.hasPreviousPage);
       })
-      .catch(() => {
+      .catch((error) => {
         setNewsletters([]);
         setPages(1);
         setHasNextPage(false);
         setHasPreviousPage(false);
-        toast.error(t('admin.newsletter.fetchError'));
+        toast.error(apiErrorMessage(t, error, 'admin.newsletter.fetchError'));
       });
   }, [page, search, t]);
 
@@ -81,16 +82,14 @@ const NewsletterList = () => {
       });
       toast.success(t('admin.newsletter.deleted'));
       fetchNewsletters();
-    } catch {
-      toast.error(t('admin.newsletter.deleteError'));
+    } catch (error) {
+      toast.error(errorMessage(error, 'admin.newsletter.deleteError'));
     }
   };
 
   // Refusals the server explains with a code (see route-errors `refused`).
-  const errorMessage = (error, fallback) => {
-    const code = error.response?.data?.error;
-    return ERROR_KEYS[code] ? t(ERROR_KEYS[code]) : t(fallback);
-  };
+  const errorMessage = (error, fallback) =>
+    apiErrorMessage(t, error, fallback, ERROR_KEYS);
 
   const handleTest = async (newsletter) => {
     setBusy(true);

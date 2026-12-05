@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { apiErrorMessage } from '@/lib/api-error-message';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from '@/lib/router';
 
@@ -34,7 +35,11 @@ const SetPassword = () => {
       navigate('/');
       document.getElementById('login-form')?.showModal();
     } catch (error) {
-      toast.error(error.response?.data?.message || t('setPassword.error'));
+      toast.error(
+        apiErrorMessage(t, error, 'setPassword.error', {
+          400: 'setPassword.invalidLink',
+        })
+      );
     } finally {
       setLoading(false);
     }

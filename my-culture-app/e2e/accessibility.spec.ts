@@ -1,7 +1,15 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const paths = ['/', '/organizations', '/join-us', '/impressum', '/datenschutz'];
+const paths = [
+  '/',
+  '/organizations',
+  '/join-us',
+  '/impressum',
+  '/datenschutz',
+  // The 404 page.
+  '/diese-seite-gibt-es-nicht',
+];
 
 test.describe('Accessibility (WCAG 2.2 AA)', () => {
   test.use({ reducedMotion: 'reduce' });

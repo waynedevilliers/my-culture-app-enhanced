@@ -9,6 +9,7 @@ import AdminLinkDialog from './AdminLinkDialog.jsx';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../contexts/UserContext.jsx';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const OrganizationList = () => {
   const { user } = useUser();
@@ -36,12 +37,14 @@ const OrganizationList = () => {
         setHasNextPage(data.hasNextPage);
         setHasPreviousPage(data.hasPreviousPage);
       })
-      .catch(() => {
+      .catch((error) => {
         setOrganizations([]);
         setPages(1);
         setHasNextPage(false);
         setHasPreviousPage(false);
-        toast.error(t('admin.messages.errorFetchingOrganizations'));
+        toast.error(
+          apiErrorMessage(t, error, 'admin.messages.errorFetchingOrganizations')
+        );
       });
   };
 
@@ -59,7 +62,9 @@ const OrganizationList = () => {
         void fetchOrganizations();
       })
       .catch((error) => {
-        toast.error(error.message);
+        toast.error(
+          apiErrorMessage(t, error, 'admin.messages.organizationUpdateFailed')
+        );
       });
   };
 
@@ -72,8 +77,10 @@ const OrganizationList = () => {
         toast.success(t('admin.messages.organizationDeletedSuccess'));
         fetchOrganizations();
       })
-      .catch(() => {
-        toast.error(t('admin.messages.organizationDeleteFailed'));
+      .catch((error) => {
+        toast.error(
+          apiErrorMessage(t, error, 'admin.messages.organizationDeleteFailed')
+        );
       });
   };
 

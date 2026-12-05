@@ -233,6 +233,19 @@ working.
 Details: the "Security headers and rate limits" and "Access rules" sections
 of the [README](../README.md).
 
+## When something goes wrong
+
+- Unknown addresses show a 404 page; a page that fails shows an error page
+  with "Erneut versuchen". Both have the grow logo, a link to the start
+  page and the contact email, in German or English.
+- If the organisations cannot be loaded, the list says so and offers a
+  retry instead of looking empty.
+- Dashboard messages are translated and say what to do (log in again,
+  check the entries, email already used …). Server errors add a
+  "Fehler-Nr." that leads the developer to the log line.
+
+Details: README, "Errors: what users see, what developers get".
+
 ## Not built yet, or placeholder
 
 - Events, locations, categories and the calendar (hidden).

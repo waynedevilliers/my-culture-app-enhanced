@@ -127,8 +127,10 @@
         "establishedYear": "Please enter a founding year between 1800 and now.",
         "adminName": "Please enter the admin's name.",
         "adminEmail": "Please enter a valid email address for the admin."
-      }
-    }
+      },
+      "imageRead": "The image file could not be read."
+    },
+    "success": "Thank you! Your application has been received. We will review it and get back to you."
   },
   "organizations": {
     "title": "Our Organizations",
@@ -142,7 +144,9 @@
     "joinDescription": "Become part of our growing community of cultural organizations and start recognizing achievements with beautiful certificates.",
     "loading": "Loading organizations...",
     "noOrganizations": "No organizations found",
-    "checkBackSoon": "Check back soon for new organizations to join our community!"
+    "checkBackSoon": "Check back soon for new organizations to join our community!",
+    "loadError": "The organisations could not be loaded.",
+    "retry": "Try again"
   },
   "organizationDetails": {
     "backToOrganizations": "Back to Organizations",
@@ -199,7 +203,14 @@
     "subtitle": "Coming soon - Discover upcoming cultural events"
   },
   "profile": {
-    "title": "Profile"
+    "title": "Profile",
+    "saved": "Changes saved.",
+    "saveError": "The changes could not be saved.",
+    "passwordMismatch": "The passwords do not match.",
+    "passwordChanged": "Password changed.",
+    "passwordError": "The password could not be changed.",
+    "wrongPassword": "The current password is not correct.",
+    "discarded": "Changes discarded."
   },
   "common": {
     "loading": "Loading...",
@@ -325,7 +336,12 @@
       "certificateCreateFailed": "Failed to create certificate",
       "userUpdateSuccess": "User updated successfully",
       "userUpdateFailed": "Failed to update user",
-      "confirmDelete": "Are you sure you want to delete {{name}}?"
+      "confirmDelete": "Are you sure you want to delete {{name}}?",
+      "emailInUse": "This email address is already used by another account.",
+      "organizationEmailInUse": "An organisation with this email address already exists.",
+      "loadFailed": "The data could not be loaded.",
+      "deleteSuccess": "Deleted.",
+      "deleteFailed": "Could not delete."
     },
     "roles": {
       "user": "User",
@@ -459,7 +475,8 @@
         "adminName": "Administrator Name",
         "adminEmail": "Administrator Email",
         "description": "Description"
-      }
+      },
+      "alreadyDecided": "This application has already been decided."
     },
     "adminAccess": {
       "title": "Admin access",
@@ -476,7 +493,8 @@
       "assignError": "The admin could not be set.",
       "cancel": "Cancel",
       "button": "Admin",
-      "address": "Address"
+      "address": "Address",
+      "emailTaken": "This email address already belongs to a super admin or to the admin of another organisation."
     },
     "newsletter": {
       "fetchError": "Error fetching newsletters",
@@ -538,7 +556,8 @@
     "success": "Password saved. You can now log in.",
     "mismatch": "Passwords do not match.",
     "error": "The password could not be saved.",
-    "missingToken": "This link is incomplete. Please use the link from your email."
+    "missingToken": "This link is incomplete. Please use the link from your email.",
+    "invalidLink": "This link is invalid or has expired. Please ask for a new one."
   },
   "newsletter": {
     "confirmTitle": "Confirm your newsletter subscription",
@@ -557,5 +576,23 @@
     "title": "Coming soon",
     "text": "The Culture Academy e. V. platform for cultural organisations will be available soon.",
     "contact": "Questions? Write to us:"
+  },
+  "errors": {
+    "network": "No connection to the server. Please check your internet connection and try again.",
+    "session": "Your login has expired. Please log in again.",
+    "forbidden": "You do not have permission to do this.",
+    "tooMany": "Too many attempts. Please wait a moment, then try again.",
+    "invalid": "Please check your entries.",
+    "reference": "(Error no. {{reference}})"
+  },
+  "errorPage": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page does not exist, or no longer exists. The address may have changed.",
+    "errorTitle": "Something went wrong",
+    "errorText": "The page could not be shown. Please try again.",
+    "retry": "Try again",
+    "home": "Go to the start page",
+    "contact": "Still not working? Write to us:",
+    "code": "Error code: {{code}}"
   }
 }

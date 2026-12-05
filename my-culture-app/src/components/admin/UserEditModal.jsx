@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const UserEditModal = ({ user, onClose, onSuccess }) => {
   const { t } = useTranslation();
@@ -73,9 +74,11 @@ const UserEditModal = ({ user, onClose, onSuccess }) => {
       toast.success(t('admin.messages.userUpdateSuccess'));
       onSuccess();
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message || t('admin.messages.userUpdateFailed');
-      toast.error(errorMessage);
+      toast.error(
+        apiErrorMessage(t, error, 'admin.messages.userUpdateFailed', {
+          409: 'admin.messages.emailInUse',
+        })
+      );
     } finally {
       setLoading(false);
     }

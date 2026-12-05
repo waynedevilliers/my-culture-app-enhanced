@@ -6,6 +6,7 @@ import { useNavigate } from '@/lib/router';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const NewOrganization = () => {
   const navigate = useNavigate();
@@ -77,7 +78,11 @@ const NewOrganization = () => {
       toast.success(t('admin.messages.organizationCreateSuccess'));
       navigate('/dashboard/organizations');
     } catch (error) {
-      toast.error(error.response?.data?.message || 'An error occurred.');
+      toast.error(
+        apiErrorMessage(t, error, 'admin.messages.organizationCreateFailed', {
+          409: 'admin.messages.organizationEmailInUse',
+        })
+      );
       console.error(error);
     } finally {
       setLoading(false);

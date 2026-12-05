@@ -12,9 +12,9 @@ import {
   assignOrganizationAdmin,
 } from '@/lib/organization-admins';
 import {
-  conflict,
   notFound,
   readJson,
+  refused,
   serverError,
   validationError,
 } from '@/lib/route-errors';
@@ -52,7 +52,7 @@ export async function POST(req: Request, context: Context) {
       parsed.data.email,
       organization.id
     );
-    if (problem) return conflict(problem);
+    if (problem) return refused('admin_email_taken', problem);
 
     // The organisation's record of its admin is saved in the same
     // transaction as the admin account.
