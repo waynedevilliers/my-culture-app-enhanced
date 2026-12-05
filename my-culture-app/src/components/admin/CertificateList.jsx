@@ -14,6 +14,7 @@ import {
 } from 'react-icons/fa6';
 import CertificateRecipientsDialog from './CertificateRecipientsDialog.jsx';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const CertificatesList = () => {
   const { t } = useTranslation();
@@ -41,12 +42,12 @@ const CertificatesList = () => {
         setHasNextPage(data.hasNextPage);
         setHasPreviousPage(data.hasPreviousPage);
       })
-      .catch(() => {
+      .catch((error) => {
         setCertificates([]);
         setPages(1);
         setHasNextPage(false);
         setHasPreviousPage(false);
-        toast.error(t('admin.certificates.fetchError'));
+        toast.error(apiErrorMessage(t, error, 'admin.certificates.fetchError'));
       });
   }, [page, search, t]);
 
@@ -82,9 +83,7 @@ const CertificatesList = () => {
         fetchCertificates();
       }
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || t('admin.certificates.sendError')
-      );
+      toast.error(apiErrorMessage(t, error, 'admin.certificates.sendError'));
     } finally {
       setSendingId(null);
     }
@@ -111,8 +110,7 @@ const CertificatesList = () => {
       })
       .catch((error) => {
         toast.error(
-          error.response?.data?.message ||
-            t('admin.messages.certificateDeleteFailed')
+          apiErrorMessage(t, error, 'admin.messages.certificateDeleteFailed')
         );
       });
   };

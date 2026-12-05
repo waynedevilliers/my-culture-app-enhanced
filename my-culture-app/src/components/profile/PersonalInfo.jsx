@@ -6,9 +6,12 @@ import { FaEnvelope, FaPhone, FaUser, FaKey } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const PersonalInfo = () => {
+  const { t } = useTranslation();
   const { user, setUser } = useUser();
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -52,9 +55,13 @@ const PersonalInfo = () => {
         phoneNumber: e.target[3].value,
       });
       setIsEditing(false);
-      toast.success('Änderungen erfolgreich gespeichert.');
-    } catch {
-      toast.error('Fehler beim Speichern der Änderungen.');
+      toast.success(t('profile.saved'));
+    } catch (error) {
+      toast.error(
+        apiErrorMessage(t, error, 'profile.saveError', {
+          409: 'admin.messages.emailInUse',
+        })
+      );
     } finally {
       setLoading(false);
     }
@@ -68,7 +75,7 @@ const PersonalInfo = () => {
     e.preventDefault();
 
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      toast.error('Passwörter stimmen nicht überein.');
+      toast.error(t('profile.passwordMismatch'));
       return;
     }
 
@@ -86,7 +93,7 @@ const PersonalInfo = () => {
       };
       await axios.put(payload.url, payload.data, payload.config);
 
-      toast.success('Passwort erfolgreich geändert.');
+      toast.success(t('profile.passwordChanged'));
       setPasswordData({
         currentPassword: '',
         newPassword: '',
@@ -94,7 +101,9 @@ const PersonalInfo = () => {
       });
     } catch (error) {
       toast.error(
-        error.response?.data?.message || 'Fehler beim Ändern des Passworts.'
+        apiErrorMessage(t, error, 'profile.passwordError', {
+          400: 'profile.wrongPassword',
+        })
       );
     } finally {
       setLoading(false);
@@ -193,7 +202,7 @@ const PersonalInfo = () => {
                         className="btn btn-primary hover:btn-neutral border-2 hover:border-primary hover:border-2 rounded-none text-neutral hover:text-primary text-lg font-semibold w-full sm:w-auto z-10"
                         onClick={() => {
                           setIsEditing(false);
-                          toast.info('Änderungen verworfen.');
+                          toast.info(t('profile.discarded'));
                         }}
                       >
                         Abbrechen

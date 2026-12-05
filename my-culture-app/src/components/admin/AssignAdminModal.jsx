@@ -5,6 +5,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 // Super admin assigns (or replaces) the admin of an organisation.
 const AssignAdminModal = ({ organization, onClose, onAssigned }) => {
@@ -27,7 +28,9 @@ const AssignAdminModal = ({ organization, onClose, onAssigned }) => {
       onAssigned(response.data.data);
     } catch (error) {
       toast.error(
-        error.response?.data?.message || t('admin.adminAccess.assignError')
+        apiErrorMessage(t, error, 'admin.adminAccess.assignError', {
+          admin_email_taken: 'admin.adminAccess.emailTaken',
+        })
       );
     } finally {
       setLoading(false);

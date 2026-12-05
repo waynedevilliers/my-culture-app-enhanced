@@ -422,6 +422,7 @@ describe('POST /api/organizations/:id/admin', () => {
     });
     const res = await call('SUPER_ADMIN');
     expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('admin_email_taken');
     expect(db.user.create).not.toHaveBeenCalled();
   });
 

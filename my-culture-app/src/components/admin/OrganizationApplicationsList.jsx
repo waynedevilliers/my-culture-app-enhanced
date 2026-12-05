@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import AdminLinkDialog from './AdminLinkDialog.jsx';
 import { FaCheck, FaXmark, FaEye, FaClock } from 'react-icons/fa6';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const OrganizationApplicationsList = () => {
   const { t } = useTranslation();
@@ -25,7 +26,9 @@ const OrganizationApplicationsList = () => {
       setApplications(response.data.data || []);
     } catch (error) {
       console.error('Error fetching applications:', error);
-      toast.error(t('admin.applications.errorFetching'));
+      toast.error(
+        apiErrorMessage(t, error, 'admin.applications.errorFetching')
+      );
     } finally {
       setLoading(false);
     }
@@ -48,7 +51,10 @@ const OrganizationApplicationsList = () => {
     } catch (error) {
       console.error('Error approving application:', error);
       toast.error(
-        error.response?.data?.message || t('admin.applications.approveError')
+        apiErrorMessage(t, error, 'admin.applications.approveError', {
+          already_decided: 'admin.applications.alreadyDecided',
+          admin_email_taken: 'admin.adminAccess.emailTaken',
+        })
       );
     } finally {
       setLoading(false);
@@ -70,7 +76,11 @@ const OrganizationApplicationsList = () => {
       fetchApplications();
     } catch (error) {
       console.error('Error rejecting application:', error);
-      toast.error(t('admin.applications.rejectError'));
+      toast.error(
+        apiErrorMessage(t, error, 'admin.applications.rejectError', {
+          already_decided: 'admin.applications.alreadyDecided',
+        })
+      );
     } finally {
       setLoading(false);
     }

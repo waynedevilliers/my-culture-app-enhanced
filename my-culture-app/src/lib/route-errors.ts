@@ -1,6 +1,7 @@
 // Consistent error responses for route handlers. Internal details are logged,
 // never returned.
 
+import { randomBytes } from 'crypto';
 import { NextResponse } from 'next/server';
 import type { z } from 'zod';
 import { errorResponse } from './api';
@@ -65,13 +66,34 @@ export function refused(code: string, message: string) {
   return NextResponse.json(errorResponse(code, message), { status: 409 });
 }
 
-export function serverError(context: string, error: unknown) {
+/**
+ * Log an unexpected error as one JSON line and return a short reference.
+ * The reference is also sent to the browser, so a message like
+ * "Fehler-Nr. 4f2a9c1b" from a user leads to this log line. The stack
+ * shows where it happened; no request data (names, emails, tokens) is
+ * logged.
+ */
+export function logServerError(context: string, error: unknown): string {
+  const reference = randomBytes(4).toString('hex');
   console.error(
-    `${context}:`,
-    error instanceof Error ? error.message : String(error)
+    JSON.stringify({
+      level: 'error',
+      context,
+      reference,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    })
   );
+  return reference;
+}
+
+export function serverError(context: string, error: unknown) {
+  const reference = logServerError(context, error);
   return NextResponse.json(
-    errorResponse('Server error', 'An unexpected error occurred'),
+    {
+      ...errorResponse('Server error', 'An unexpected error occurred'),
+      reference,
+    },
     { status: 500 }
   );
 }

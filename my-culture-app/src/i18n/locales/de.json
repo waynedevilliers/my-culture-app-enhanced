@@ -127,8 +127,10 @@
         "establishedYear": "Bitte geben Sie ein Gründungsjahr zwischen 1800 und heute an.",
         "adminName": "Bitte geben Sie den Namen der Admin-Person an.",
         "adminEmail": "Bitte geben Sie eine gültige E-Mail-Adresse für die Admin-Person an."
-      }
-    }
+      },
+      "imageRead": "Die Bilddatei konnte nicht gelesen werden."
+    },
+    "success": "Vielen Dank! Ihre Bewerbung ist eingegangen. Wir prüfen sie und melden uns bei Ihnen."
   },
   "organizations": {
     "title": "Unsere Organisationen",
@@ -142,7 +144,9 @@
     "joinDescription": "Werden Sie Teil unserer wachsenden Gemeinschaft kultureller Organisationen und beginnen Sie noch heute mit der Anerkennung von Leistungen durch schöne Zertifikate.",
     "loading": "Organisationen werden geladen...",
     "noOrganizations": "Keine Organisationen gefunden",
-    "checkBackSoon": "Schauen Sie bald wieder vorbei, um neue Organisationen zu entdecken, die unserer Gemeinschaft beitreten!"
+    "checkBackSoon": "Schauen Sie bald wieder vorbei, um neue Organisationen zu entdecken, die unserer Gemeinschaft beitreten!",
+    "loadError": "Die Organisationen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen"
   },
   "organizationDetails": {
     "backToOrganizations": "Zurück zu den Organisationen",
@@ -199,7 +203,14 @@
     "subtitle": "Bald verfügbar - Entdecken Sie bevorstehende kulturelle Veranstaltungen"
   },
   "profile": {
-    "title": "Profil"
+    "title": "Profil",
+    "saved": "Änderungen erfolgreich gespeichert.",
+    "saveError": "Fehler beim Speichern der Änderungen.",
+    "passwordMismatch": "Passwörter stimmen nicht überein.",
+    "passwordChanged": "Passwort erfolgreich geändert.",
+    "passwordError": "Fehler beim Ändern des Passworts.",
+    "wrongPassword": "Das aktuelle Passwort ist nicht korrekt.",
+    "discarded": "Änderungen verworfen."
   },
   "common": {
     "loading": "Laden...",
@@ -325,7 +336,12 @@
       "certificateCreateFailed": "Fehler beim Erstellen des Zertifikats",
       "userUpdateSuccess": "Benutzer erfolgreich aktualisiert",
       "userUpdateFailed": "Fehler beim Aktualisieren des Benutzers",
-      "confirmDelete": "Sind Sie sicher, dass Sie {{name}} löschen möchten?"
+      "confirmDelete": "Sind Sie sicher, dass Sie {{name}} löschen möchten?",
+      "emailInUse": "Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.",
+      "organizationEmailInUse": "Eine Organisation mit dieser E-Mail-Adresse gibt es bereits.",
+      "loadFailed": "Die Daten konnten nicht geladen werden.",
+      "deleteSuccess": "Erfolgreich gelöscht.",
+      "deleteFailed": "Löschen fehlgeschlagen."
     },
     "roles": {
       "user": "Benutzer",
@@ -459,7 +475,8 @@
         "adminName": "Administrator Name",
         "adminEmail": "Administrator E-Mail",
         "description": "Beschreibung"
-      }
+      },
+      "alreadyDecided": "Über diese Bewerbung wurde bereits entschieden."
     },
     "adminAccess": {
       "title": "Admin-Zugang",
@@ -476,7 +493,8 @@
       "assignError": "Der Admin konnte nicht festgelegt werden.",
       "cancel": "Abbrechen",
       "button": "Admin",
-      "address": "Adresse"
+      "address": "Adresse",
+      "emailTaken": "Diese E-Mail-Adresse gehört bereits einem Super-Admin oder dem Admin einer anderen Organisation."
     },
     "newsletter": {
       "fetchError": "Fehler beim Laden der Newsletter",
@@ -538,7 +556,8 @@
     "success": "Passwort gespeichert. Sie können sich jetzt anmelden.",
     "mismatch": "Passwörter stimmen nicht überein.",
     "error": "Das Passwort konnte nicht gespeichert werden.",
-    "missingToken": "Dieser Link ist unvollständig. Bitte verwenden Sie den Link aus Ihrer E-Mail."
+    "missingToken": "Dieser Link ist unvollständig. Bitte verwenden Sie den Link aus Ihrer E-Mail.",
+    "invalidLink": "Dieser Link ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen an."
   },
   "newsletter": {
     "confirmTitle": "Newsletter-Anmeldung bestätigen",
@@ -557,5 +576,23 @@
     "title": "Bald verfügbar",
     "text": "Die Plattform von Culture Academy e. V. für Kulturorganisationen ist bald für Sie erreichbar.",
     "contact": "Fragen? Schreiben Sie uns:"
+  },
+  "errors": {
+    "network": "Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    "session": "Ihre Anmeldung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "forbidden": "Dafür fehlt Ihnen die Berechtigung.",
+    "tooMany": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es dann erneut.",
+    "invalid": "Bitte prüfen Sie Ihre Eingaben.",
+    "reference": "(Fehler-Nr. {{reference}})"
+  },
+  "errorPage": {
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundText": "Diese Seite gibt es nicht oder nicht mehr. Vielleicht hat sich die Adresse geändert.",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "errorText": "Die Seite konnte nicht angezeigt werden. Bitte versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "home": "Zur Startseite",
+    "contact": "Besteht das Problem weiter? Schreiben Sie uns:",
+    "code": "Fehlercode: {{code}}"
   }
 }

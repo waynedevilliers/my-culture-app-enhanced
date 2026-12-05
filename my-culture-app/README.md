@@ -119,6 +119,42 @@ and passes the user to the route handler. Routes that only admins use are listed
 `/api/organizations`) check the role in the handler with `requireRole` from
 `src/lib/authz.ts`. Every handler that changes data calls `requireRole` first.
 
+## Errors: what users see, what developers get
+
+**Users** never see the API's English `message`. Dashboard screens turn a
+failed request into a translated text with `apiErrorMessage`
+(`src/lib/api-error-message.ts`): a screen's own text for a known refusal
+(for example `admin_email_taken`, `already_decided` or a 409 for an email
+that is already used), "check your entries" for invalid fields, general
+texts for no connection, an expired login (401), no permission (403) and
+too many attempts (429), otherwise the screen's own fallback. For server
+errors the fallback ends with "(Fehler-Nr. 4f2a9c1b)".
+
+- Unknown addresses and `notFound()` (for example an unknown certificate
+  link) show the 404 page `src/app/not-found.tsx`; a page that fails while
+  rendering shows `src/app/error.tsx` with "Erneut versuchen" and the error
+  code. Both: grow logo, way back to the start page, contact email
+  (`src/views/ErrorNotice.jsx`). `src/app/global-error.tsx` is the last
+  resort when even the layout fails.
+- When the organisations cannot be loaded, the organisations page and the
+  start page say so and offer "Erneut versuchen", instead of looking empty.
+
+**Developers** find each error as one JSON line in the server log (Vercel:
+Logs; self-hosted: the process output):
+
+- API errors (`logServerError` in `src/lib/route-errors.ts`): `context`
+  (what failed, for example `Create certificate`), `reference`, `message`
+  and `stack`. The reference is the "Fehler-Nr." the user saw, so search the
+  log for it.
+- Page errors (`src/instrumentation.ts`): method, route pattern
+  (`/certificates/[code]`, never the real address, which can hold a private
+  code), `digest` (the "Fehlercode" on the error page), message and stack.
+- No names, email addresses, tokens or request bodies are logged.
+
+Not set up: an error-tracking service with alerts (for example Sentry) and
+reports of errors that only happen in the browser. Logs on Vercel's free
+plan are kept for a short time only.
+
 ## Coming-soon mode
 
 Before launch, production shows nothing but a holding page. With
@@ -411,6 +447,7 @@ has notes and screenshots in `docs/`.
 
 | PR | Change | Docs |
 | --- | --- | --- |
+| (this PR) | Error and 404 pages; organisations list shows load errors; translated error messages in the dashboard; error reference and stack in the server log | `docs/error-handling/` |
 | #55 | Newsletter sending: batches with progress, "Test an mich", resume, one-click unsubscribe; sent newsletters locked, "kopieren" makes a new draft | `docs/newsletter/` |
 | #54 | End-to-end tests for the whole newsletter subscriber journey | |
 | #53 | Field errors on Join us shown next to each field; larger tap areas in the footer | `docs/join-us-errors/` |

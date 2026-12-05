@@ -17,6 +17,7 @@ import {
   resetLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
+import { logServerError } from '@/lib/route-errors';
 import type { Role } from '@/lib/types';
 
 const LOGIN_ROLES: readonly Role[] = ['ADMIN', 'SUPER_ADMIN'];
@@ -93,12 +94,12 @@ export async function login(req: Request) {
       { status: 200 }
     );
   } catch (error) {
-    console.error(
-      'Login error:',
-      error instanceof Error ? error.message : error
-    );
+    const reference = logServerError('Login', error);
     return NextResponse.json(
-      errorResponse('Login failed', 'An unexpected error occurred'),
+      {
+        ...errorResponse('Login failed', 'An unexpected error occurred'),
+        reference,
+      },
       { status: 500 }
     );
   }
@@ -147,12 +148,12 @@ export async function getMe(req: Request) {
       }
     );
   } catch (error) {
-    console.error(
-      'Get user error:',
-      error instanceof Error ? error.message : error
-    );
+    const reference = logServerError('Get current user', error);
     return NextResponse.json(
-      errorResponse('Failed to get user', 'An unexpected error occurred'),
+      {
+        ...errorResponse('Failed to get user', 'An unexpected error occurred'),
+        reference,
+      },
       { status: 500 }
     );
   }

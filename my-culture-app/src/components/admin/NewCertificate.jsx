@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useUser } from '../../contexts/UserContext';
 import CertificateDesign from '../certificate/CertificateDesign';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 const LANGUAGES = ['de', 'en'];
 const COLORS = ['green', 'blue', 'burgundy', 'grey'];
@@ -53,8 +54,14 @@ const NewCertificate = () => {
           }));
         }
       })
-      .catch(() =>
-        toast.error(t('admin.certificates.create.organizationsError'))
+      .catch((error) =>
+        toast.error(
+          apiErrorMessage(
+            t,
+            error,
+            'admin.certificates.create.organizationsError'
+          )
+        )
       )
       .finally(() => setOrganizationsLoaded(true));
   }, [t]);
@@ -104,9 +111,7 @@ const NewCertificate = () => {
       toast.success(t('admin.certificates.create.success'));
       navigate('/dashboard/certificates');
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || t('admin.certificates.create.error')
-      );
+      toast.error(apiErrorMessage(t, error, 'admin.certificates.create.error'));
     } finally {
       setLoading(false);
     }

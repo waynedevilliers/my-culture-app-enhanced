@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 export const usePaginatedApi = (endpoint, options = {}) => {
+  const { t } = useTranslation();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -34,6 +37,7 @@ export const usePaginatedApi = (endpoint, options = {}) => {
     includeAuth,
     onError,
     onSuccess,
+    t,
   });
   optionsRef.current = {
     endpoint,
@@ -42,6 +46,7 @@ export const usePaginatedApi = (endpoint, options = {}) => {
     includeAuth,
     onError,
     onSuccess,
+    t,
   };
 
   const fetchData = useCallback(async (pageNumber) => {
@@ -80,12 +85,11 @@ export const usePaginatedApi = (endpoint, options = {}) => {
 
       if (onSuccess) onSuccess(response.data);
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message || 'Error fetching data';
       if (onError) {
         onError(error);
       } else {
-        toast.error(errorMessage);
+        const { t } = optionsRef.current;
+        toast.error(apiErrorMessage(t, error, 'admin.messages.loadFailed'));
       }
 
       // Reset to safe state on error
@@ -135,15 +139,13 @@ export const usePaginatedApi = (endpoint, options = {}) => {
           : {};
 
         await axios.delete(`/api${endpoint}/${id}`, config);
-        toast.success('Item deleted successfully');
+        toast.success(t('admin.messages.deleteSuccess'));
         refresh();
       } catch (error) {
-        const errorMessage =
-          error.response?.data?.message || 'Failed to delete item';
-        toast.error(errorMessage);
+        toast.error(apiErrorMessage(t, error, 'admin.messages.deleteFailed'));
       }
     },
-    [refresh]
+    [refresh, t]
   );
 
   return {

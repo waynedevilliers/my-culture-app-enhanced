@@ -106,6 +106,30 @@ test('old /privacy link redirects to /datenschutz', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('unknown addresses show the 404 page with a way back', async ({
+  page,
+}) => {
+  const response = await page.goto('/diese-seite-gibt-es-nicht');
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Seite nicht gefunden' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'info@culture-academy.org' })
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Zur Startseite' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('an unknown certificate link shows the 404 page', async ({ page }) => {
+  const response = await page.goto('/certificates/unknown-code');
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Seite nicht gefunden' })
+  ).toBeVisible();
+});
+
 test('every response carries the security headers', async ({ request }) => {
   for (const path of ['/', '/api/health']) {
     const headers = (await request.get(path)).headers();

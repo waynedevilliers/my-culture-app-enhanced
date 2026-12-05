@@ -705,9 +705,10 @@ describe('applications (super admin only)', () => {
     const res = await approveRequest();
 
     expect(res.status).toBe(409);
-    expect((await res.json()).message).toBe(
-      'This email belongs to a super admin'
-    );
+    expect(await res.json()).toMatchObject({
+      error: 'admin_email_taken',
+      message: 'This email belongs to a super admin',
+    });
     expect(db.organization.updateMany).not.toHaveBeenCalled();
     expect(admins.assignOrganizationAdmin).not.toHaveBeenCalled();
   });
@@ -746,13 +747,18 @@ describe('applications (super admin only)', () => {
     );
     const res = await approveRequest();
     expect(res.status).toBe(409);
-    expect((await res.json()).message).toBe('Application was already approved');
+    expect(await res.json()).toMatchObject({
+      error: 'already_decided',
+      message: 'Application was already approved',
+    });
   });
 
   it('returns 409 when it was decided in the meantime', async () => {
     db.organization.findUnique.mockResolvedValue(pending());
     db.organization.updateMany.mockResolvedValue({ count: 0 });
-    expect((await approveRequest()).status).toBe(409);
+    const res = await approveRequest();
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('already_decided');
   });
 
   it('returns 404 for an unknown application', async () => {

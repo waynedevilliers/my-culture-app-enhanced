@@ -141,7 +141,7 @@ const JoinUs = () => {
         setLogoPreview(e.target.result);
       };
       reader.onerror = () => {
-        toast.error('Failed to read the image file');
+        toast.error(t('joinUs.errors.imageRead'));
       };
       reader.readAsDataURL(file);
     }
@@ -189,7 +189,7 @@ const JoinUs = () => {
       );
 
       if (response.status === 201) {
-        toast.success(response.data.message);
+        toast.success(t('joinUs.success'));
 
         // Reset form
         setFormData({

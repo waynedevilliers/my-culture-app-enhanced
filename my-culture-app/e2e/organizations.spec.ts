@@ -38,7 +38,7 @@ test('Join us application -> super admin approves -> organisation is public', as
   );
   await page.getByRole('button', { name: 'Antrag einreichen' }).click();
   expect((await applied).status()).toBe(201);
-  await expect(page.getByText('We will review it')).toBeVisible();
+  await expect(page.getByText('Ihre Bewerbung ist eingegangen')).toBeVisible();
 
   // 2. Not public while pending.
   const pending = await page.request.get('/api/organizations/published');
