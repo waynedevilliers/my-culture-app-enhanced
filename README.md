@@ -11,6 +11,7 @@ Platform of Culture Academy e. V. (grow) for cultural organisations: public orga
 
 - **What the app does**, page by page (homepage, organisations, Join us, certificates, dashboard, newsletter): [`my-culture-app/docs/FEATURES.md`](my-culture-app/docs/FEATURES.md)
 - **Setup, development, tests and deployment:** [`my-culture-app/README.md`](my-culture-app/README.md)
+- **GitHub setup** (CI, branch protection, Dependabot, what changes when the repository is private, how to make a copy): [`my-culture-app/docs/GITHUB.md`](my-culture-app/docs/GITHUB.md)
 
 ## Quick start
 
