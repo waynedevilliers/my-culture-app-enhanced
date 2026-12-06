@@ -7,7 +7,7 @@ import { successResponse } from './api';
 import { requireRole, SUPER_ADMIN_ONLY } from './authz';
 import { sendMail } from './email';
 import { IdSchema } from './schemas/organization';
-import { conflict, notFound, serverError } from './route-errors';
+import { notFound, refused, serverError } from './route-errors';
 import {
   adminEmailConflict,
   assignOrganizationAdmin,
@@ -43,7 +43,10 @@ export async function decideApplication(
     });
     if (!application) return notFound('Application not found');
     if (application.approvalStatus !== 'pending') {
-      return conflict(`Application was already ${application.approvalStatus}`);
+      return refused(
+        'already_decided',
+        `Application was already ${application.approvalStatus}`
+      );
     }
 
     // Check the admin before approving, so a refused admin email does not
@@ -54,7 +57,7 @@ export async function decideApplication(
         application.adminEmail!,
         application.id
       );
-      if (problem) return conflict(problem);
+      if (problem) return refused('admin_email_taken', problem);
     }
 
     const now = new Date();
@@ -96,7 +99,7 @@ export async function decideApplication(
       }
     } catch (error) {
       if (error instanceof AlreadyDecided) {
-        return conflict('Application was already decided');
+        return refused('already_decided', 'Application was already decided');
       }
       throw error;
     }

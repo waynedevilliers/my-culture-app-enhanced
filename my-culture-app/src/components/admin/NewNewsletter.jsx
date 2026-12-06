@@ -7,6 +7,7 @@ import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@/lib/router';
 import { authHeaders } from '@/lib/auth-headers';
+import { apiErrorMessage } from '@/lib/api-error-message';
 
 // Create a newsletter, or edit one when `newsletterId` is given.
 const NewNewsletter = ({ newsletterId }) => {
@@ -42,9 +43,9 @@ const NewNewsletter = ({ newsletterId }) => {
         content.current = { blocks: data.content, html: data.html };
         setInitialBlocks(data.content);
       })
-      .catch(() => {
+      .catch((error) => {
         if (cancelled) return;
-        toast.error(t('admin.newsletter.loadError'));
+        toast.error(apiErrorMessage(t, error, 'admin.newsletter.loadError'));
         navigate('/dashboard/newsletter');
       });
     return () => {
@@ -85,7 +86,9 @@ const NewNewsletter = ({ newsletterId }) => {
       navigate('/dashboard/newsletter');
     } catch (error) {
       toast.error(
-        error.response?.data?.message || t('admin.newsletter.saveError')
+        apiErrorMessage(t, error, 'admin.newsletter.saveError', {
+          locked: 'admin.newsletter.errorLocked',
+        })
       );
     } finally {
       setLoading(false);

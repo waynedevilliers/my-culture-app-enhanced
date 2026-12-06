@@ -6,24 +6,30 @@ import { useTranslation } from 'react-i18next';
 import OrganizationCard from '../components/organization/OrganizationCards';
 import axios from 'axios';
 import { FaBuilding } from 'react-icons/fa6';
+import LoadError from '../components/organization/LoadError';
 
 const Organizations = () => {
   const { t } = useTranslation();
   const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  const fetchOrganizations = async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      const response = await axios.get(`/api/organizations/published`);
+      const data = response.data || [];
+      setOrganizations(data);
+    } catch (err) {
+      console.error('Error fetching organizations:', err);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchOrganizations = async () => {
-      try {
-        const response = await axios.get(`/api/organizations/published`);
-        const data = response.data || [];
-        setOrganizations(data);
-      } catch (err) {
-        console.error('Error fetching organizations:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchOrganizations();
   }, []);
 
@@ -42,7 +48,9 @@ const Organizations = () => {
 
         {/* Organizations grid */}
         <section aria-labelledby="organizations-list">
-          {loading ? (
+          {failed ? (
+            <LoadError onRetry={fetchOrganizations} />
+          ) : loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {[...Array(8)].map((_, i) => (
                 <div

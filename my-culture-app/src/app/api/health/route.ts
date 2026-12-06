@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { successResponse, errorResponse } from '@/lib/api';
+import { logServerError } from '@/lib/route-errors';
 
 export async function GET() {
   try {
@@ -19,7 +20,7 @@ export async function GET() {
       })
     );
   } catch (error) {
-    console.error('Health check failed:', error);
+    logServerError('Health check', error);
     return NextResponse.json(
       errorResponse('Health check failed', 'Database connection error'),
       { status: 503 }
