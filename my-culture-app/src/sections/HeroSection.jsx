@@ -13,7 +13,7 @@ const HeroSection = () => {
   const { t } = useTranslation();
 
   return (
-    <section className="relative flex flex-col items-center px-4 pt-6 pb-24">
+    <section className="relative flex flex-col items-center px-4 pt-10 pb-24">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-32 w-80 h-80 rounded-full blur-3xl"></div>
@@ -26,9 +26,11 @@ const HeroSection = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
       >
-        {/* Main heading */}
+        {/* Main heading. No automatic hyphenation (globals.css turns it on
+            for headings): every word fits a 320px phone, so lines break
+            between words instead of "Kul-tur". */}
         <motion.h1
-          className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 leading-tight"
+          className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 leading-tight hyphens-manual"
           initial={enter({ opacity: 0, scale: 0.9 })}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.2 }}
