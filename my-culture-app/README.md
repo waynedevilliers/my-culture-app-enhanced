@@ -457,7 +457,7 @@ has notes and screenshots in `docs/`.
 
 | PR | Change | Docs |
 | --- | --- | --- |
-| (this PR) | Review findings: login shows why it failed; logout ends the session on the server; login limit per email; newsletter list shows sent and failed emails; organisation page tells "not found" from "could not load"; made-up notification bell removed; hidden heading on the certificate page; no NUL-character 500s; no query values in error logs; startup warning without `APP_URL`; cache headers for `public/` | `docs/review-findings/` |
+| (this PR) | Start page: fixed 24px under the navbar instead of a full-height hero; review findings: login shows why it failed; logout ends the session on the server; login limit per email; newsletter list shows sent and failed emails; organisation page tells "not found" from "could not load"; made-up notification bell removed; hidden heading on the certificate page; no NUL-character 500s; no query values in error logs; startup warning without `APP_URL`; cache headers for `public/` | `docs/review-findings/`, `docs/hero-spacing/` |
 | #70 | Handover notes (`docs/HANDOVER.md`) and a clearer root README | |
 | #69 | Error and 404 pages; organisations list shows load errors; translated error messages in the dashboard; error reference and stack in the server log | `docs/error-handling/` |
 | #68 | GitHub setup recorded before the repository goes private (`docs/GITHUB.md`) | |
