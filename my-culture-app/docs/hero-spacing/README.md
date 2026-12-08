@@ -2,8 +2,8 @@
 
 The hero used to be at least as tall as the window (`min-h-screen`) with
 its content centred, so the space under the navbar grew with the window:
-155px at 1440x900. It is now as tall as its content, with a fixed 40px
-(`pt-10`) under the navbar on every screen. The empty band under the
+155px at 1440x900. It is now as tall as its content, with a fixed 64px
+(`pt-16`) under the navbar on every screen. The empty band under the
 buttons is gone as well.
 
 On phones the heading broke as "Kul-tur": `globals.css` turns on automatic

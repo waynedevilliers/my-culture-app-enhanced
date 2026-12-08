@@ -13,7 +13,7 @@ const HeroSection = () => {
   const { t } = useTranslation();
 
   return (
-    <section className="relative flex flex-col items-center px-4 pt-10 pb-24">
+    <section className="relative flex flex-col items-center px-4 pt-16 pb-24">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-32 w-80 h-80 rounded-full blur-3xl"></div>
