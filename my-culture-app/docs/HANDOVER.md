@@ -43,7 +43,10 @@ moving to your own server involves. As of December 2026.
 The app needs Node.js 22, PostgreSQL and an SMTP account. Steps:
 
 1. **Database:** copy the data from Neon with `pg_dump` and `pg_restore`,
-   or start empty with `npm run db:push` and the seed.
+   or start empty with `npm run db:push`, then
+   `SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run prisma:seed` (password
+   at least 12 characters). The seed also adds one sample organisation and
+   one sample subscriber; delete them in the dashboard.
 2. **Environment:** set the variables from `.env.example`: `DATABASE_URL`,
    `JWT_SECRET` (at least 32 characters), `APP_URL`, `EMAIL_*`.
 3. **Images:** in production, uploads only work with Vercel Blob
@@ -67,10 +70,15 @@ The app needs Node.js 22, PostgreSQL and an SMTP account. Steps:
 - **Login tokens** are kept in the browser's localStorage. That is simple
   and works, but a cookie set by the server (httpOnly) would be safer
   against script injection. Worth changing when the login is reworked.
-- **Database changes that delete data** stop the production build on
-  purpose. They need one manual `npx prisma db push --accept-data-loss`
-  with the production `DATABASE_URL`, then a redeploy (README,
-  "Deployment").
+- **Database changes that may delete data** stop the production build on
+  purpose. Check the schema change and confirm the loss is intended, back
+  up the database (`pg_dump`, or a branch in Neon as a snapshot), then run
+  `npx prisma db push --skip-generate --accept-data-loss` once with the
+  production `DATABASE_URL` and redeploy (README, "Deployment").
+- **Previews and production share one database** (the same `DATABASE_URL`
+  in Vercel). Whatever is created, changed or deleted on a preview changes
+  the real data. For testing, use a local database or give previews their
+  own Neon branch.
 - **Major dependency updates** (Prisma 7, Tailwind 4 with DaisyUI 5,
   ESLint 10 and others) are not done yet; each needs its own pull request
   and testing. List: [`GITHUB.md`](GITHUB.md).
