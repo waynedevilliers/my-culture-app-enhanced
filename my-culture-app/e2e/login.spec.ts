@@ -71,35 +71,40 @@ test.describe('Admin login', () => {
       },
     });
 
-    expect(await submitLogin(page, email, password)).toBe(200);
-    // The page stores the token after the response arrives.
-    await expect.poll(() => token(page)).not.toBeNull();
-    await expect(page.locator('.avatar').first()).toBeVisible();
+    try {
+      expect(await submitLogin(page, email, password)).toBe(200);
+      // The page stores the token after the response arrives.
+      await expect.poll(() => token(page)).not.toBeNull();
+      await expect(page.locator('.avatar').first()).toBeVisible();
 
-    const me = page.waitForResponse((r) => r.url().endsWith('/api/auth/me'));
-    await page.reload();
-    expect((await me).status()).toBe(200);
-    await expect(page.locator('.avatar').first()).toBeVisible();
+      const me = page.waitForResponse((r) => r.url().endsWith('/api/auth/me'));
+      await page.reload();
+      expect((await me).status()).toBe(200);
+      await expect(page.locator('.avatar').first()).toBeVisible();
 
-    await page.locator('.avatar').first().click();
-    await page.getByRole('link', { name: 'Dashboard' }).first().click();
-    await page.waitForURL('**/dashboard/home');
+      await page.locator('.avatar').first().click();
+      await page.getByRole('link', { name: 'Dashboard' }).first().click();
+      await page.waitForURL('**/dashboard/home');
 
-    await page.goto('/');
-    await page.locator('.avatar').first().click();
-    const stored = await token(page);
-    const loggedOut = page.waitForResponse((r) =>
-      r.url().endsWith('/api/auth/logout')
-    );
-    await page.getByRole('button', { name: 'Abmelden' }).first().click();
-    expect((await loggedOut).status()).toBe(200);
-    await expect.poll(() => token(page)).toBeNull();
+      await page.goto('/');
+      await page.locator('.avatar').first().click();
+      const stored = await token(page);
+      const loggedOut = page.waitForResponse((r) =>
+        r.url().endsWith('/api/auth/logout')
+      );
+      await page.getByRole('button', { name: 'Abmelden' }).first().click();
+      expect((await loggedOut).status()).toBe(200);
+      await expect.poll(() => token(page)).toBeNull();
 
-    // Logging out ends the session on the server: the old token is refused.
-    const afterLogout = await page.request.get('/api/auth/me', {
-      headers: { Authorization: `Bearer ${stored}` },
-    });
-    expect(afterLogout.status()).toBe(401);
+      // Logging out ends the session on the server: the old token is refused.
+      const afterLogout = await page.request.get('/api/auth/me', {
+        headers: { Authorization: `Bearer ${stored}` },
+      });
+      expect(afterLogout.status()).toBe(401);
+    } finally {
+      // Leave no test accounts behind in the database.
+      await prisma.user.deleteMany({ where: { email } });
+    }
   });
 
   test('a forged token is refused', async ({ page }) => {

@@ -201,7 +201,8 @@
     "forgotPassword": "Forgot Password?",
     "errors": {
       "wrong": "Email address or password is incorrect.",
-      "failed": "Login did not work. Please try again."
+      "failed": "Login did not work. Please try again.",
+      "logoutFailed": "Logging out on the server failed. Change your password to end all sessions."
     }
   },
   "events": {

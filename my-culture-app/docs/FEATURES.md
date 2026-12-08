@@ -107,6 +107,8 @@ verfügbar / Certificate not available"; an unknown code is a 404.
   password, too many attempts, no connection).
 - **Logout** ends the session on the server as well: a copied login token
   stops working at once. It also logs out the account's other devices.
+  If the server cannot be reached, the browser still logs out and a message
+  says the server logout failed: changing the password ends all sessions.
 - **Set password** (`/set-password`): new organisation admins get a one-time
   link (valid 48 hours) to choose their password.
 - **Profile** (`/profile`, logged in): change name and email, and change the

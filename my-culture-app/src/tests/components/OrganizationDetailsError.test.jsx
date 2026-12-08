@@ -97,6 +97,18 @@ describe('organisation page errors', () => {
     expect(axiosGet).toHaveBeenCalledTimes(2);
   });
 
+  it('offers a retry for other client errors such as 400', async () => {
+    axiosGet.mockRejectedValueOnce(failure(400, { message: 'Bad request' }));
+    render(<OrganizationDetails />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'organizationDetails.loadError'
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'organizationDetails.notFound' })
+    ).not.toBeInTheDocument();
+  });
+
   it('treats a network failure as a load error, not as "not found"', async () => {
     axiosGet.mockRejectedValueOnce(new Error('Network Error'));
     render(<OrganizationDetails />);

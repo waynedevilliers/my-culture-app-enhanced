@@ -201,7 +201,8 @@
     "forgotPassword": "Passwort vergessen?",
     "errors": {
       "wrong": "E-Mail-Adresse oder Passwort ist falsch.",
-      "failed": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut."
+      "failed": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.",
+      "logoutFailed": "Die Abmeldung auf dem Server ist fehlgeschlagen. Ändern Sie Ihr Passwort, um alle Sitzungen zu beenden."
     }
   },
   "events": {

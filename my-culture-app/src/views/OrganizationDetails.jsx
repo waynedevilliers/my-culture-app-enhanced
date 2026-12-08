@@ -35,7 +35,7 @@ const OrganizationDetails = () => {
       setOrganization(response.data);
     } catch (err) {
       const status = err.response?.status;
-      setError(status === 404 || status === 400 ? 'notFound' : 'failed');
+      setError(status === 404 ? 'notFound' : 'failed');
     } finally {
       setLoading(false);
     }

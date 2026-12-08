@@ -75,7 +75,9 @@ cannot remove their own super admin role or delete their own account.
 4. Route handlers read them with `extractUserFromHeaders` from `src/lib/api.ts`.
 5. `POST /api/auth/logout` raises `tokenVersion` too, so logging out ends
    every session of the account, also a copied token. The browser deletes
-   its token either way.
+   its token either way. If that request fails (offline, server error), a
+   message says so and points to the password change, which also ends every
+   session; until then a copied token stays valid until it expires.
 
 `JWT_SECRET` has no default: without it (or if it is shorter than 32
 characters) no token can be signed or verified.
@@ -457,7 +459,7 @@ has notes and screenshots in `docs/`.
 
 | PR | Change | Docs |
 | --- | --- | --- |
-| (this PR) | Start page: fixed 64px under the navbar instead of a full-height hero, heading without "Kul-tur" hyphenation; review findings: login shows why it failed; logout ends the session on the server; login limit per email; newsletter list shows sent and failed emails; organisation page tells "not found" from "could not load"; made-up notification bell removed; hidden heading on the certificate page; no NUL-character 500s; no query values in error logs; startup warning without `APP_URL`; cache headers for `public/` | `docs/review-findings/`, `docs/hero-spacing/` |
+| (this PR) | Start page: fixed 64px under the navbar instead of a full-height hero, heading without "Kul-tur" hyphenation; review findings: login shows why it failed; logout ends the session on the server and says when that failed; login limit per email; newsletter list shows sent and failed emails; organisation page tells "not found" from "could not load"; made-up notification bell removed; hidden heading on the certificate page; no NUL-character 500s; no query values in error logs; startup warning without `APP_URL`; cache headers for `public/` | `docs/review-findings/`, `docs/hero-spacing/` |
 | #70 | Handover notes (`docs/HANDOVER.md`) and a clearer root README | |
 | #69 | Error and 404 pages; organisations list shows load errors; translated error messages in the dashboard; error reference and stack in the server log | `docs/error-handling/` |
 | #68 | GitHub setup recorded before the repository goes private (`docs/GITHUB.md`) | |
