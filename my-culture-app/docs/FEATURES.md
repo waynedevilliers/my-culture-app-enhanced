@@ -202,8 +202,8 @@ themselves. Organisation admins only see the users of their organisation.
 
 Placeholders. Help shows only its title. `/dashboard/calendar` exists but
 has no menu entry; events, locations and categories are hidden for now
-(the old code is in the git tag `legacy-final`, `legacy/my-culture-frontend`; the tables stay in the
-schema).
+(the old code is in the git tag `legacy-final`, `legacy/my-culture-frontend`;
+their tables were removed from the schema).
 
 ## Emails the app sends
 
@@ -249,6 +249,7 @@ Details: README, "Errors: what users see, what developers get".
 ## Not built yet, or placeholder
 
 - Events, locations, categories and the calendar (hidden).
+- The dashboard bell shows sample notifications, not real ones.
 - The figures on the homepage and the organisation page, and the programme
   and activity cards on the organisation page (fixed text).
 - The Help page (empty).

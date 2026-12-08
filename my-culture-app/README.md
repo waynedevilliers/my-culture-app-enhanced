@@ -6,7 +6,8 @@ projects are no longer in the repository; the last version with them is the
 tag `legacy-final` (folder `legacy/`). Nothing here depends on them.
 
 What every page and dashboard screen does, in plain words:
-[`docs/FEATURES.md`](docs/FEATURES.md).
+[`docs/FEATURES.md`](docs/FEATURES.md). Open decisions and moving to your
+own server: [`docs/HANDOVER.md`](docs/HANDOVER.md).
 
 ## Current state
 
@@ -30,7 +31,7 @@ What every page and dashboard screen does, in plain words:
 | Organisations: public list and detail, Join us applications, dashboard list/create/edit/delete, applications approve/reject | Done |
 | Image upload (`POST /api/file/upload`): Vercel Blob in production, `public/uploads` locally | Done |
 | Users (`/api/users`): list (scoped for organisation admins), super admin edit and delete, own profile and password (`/api/users/update`) | Done |
-| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. The old code is in the tag `legacy-final` (`legacy/my-culture-frontend`). The "Kalendar" page stays a placeholder. |
+| Events, locations, categories | Hidden for now (not needed yet): pages, menu entry and the profile's "Events you may like" removed. Their tables were removed from the schema; the old code is in the tag `legacy-final` (`legacy/my-culture-frontend`). The "Kalendar" page stays a placeholder. |
 | Certificates (`/api/certificates`): create, list, private links, send, revoke; recipient page `/certificates/<code>` | Done |
 | Newsletter: on/off switch, footer sign-up with double opt-in, confirm and unsubscribe pages, dashboard newsletters (list, create, edit, delete) and subscribers (super admins only) | Done; **switched off** on production for now |
 | Newsletter sending: test email, batches with progress, resume, one-click unsubscribe | Done (needs working SMTP); switched off with the newsletter |
@@ -79,7 +80,8 @@ characters) no token can be signed or verified.
 ## Organisations and Join us
 
 - **Join us** (`POST /api/organizations/apply`, public) saves the application as
-  `pending` and unpublished. Nothing is emailed yet.
+  `pending` and unpublished. Submitting sends no email; the decision is
+  emailed to the organisation (see FEATURES, "Emails the app sends").
 - A **super admin** approves (the organisation is published) or rejects it in
   Dashboard > Applications. Admins without the super admin role cannot.
   Approving does not create a login for the organisation.
