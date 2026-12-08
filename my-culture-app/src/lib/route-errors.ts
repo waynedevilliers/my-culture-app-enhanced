@@ -5,6 +5,7 @@ import { randomBytes } from 'crypto';
 import { NextResponse } from 'next/server';
 import type { z } from 'zod';
 import { errorResponse } from './api';
+import { withoutNulDeep } from './text-input';
 
 export function validationError(error: z.ZodError) {
   const issue = error.issues[0];
@@ -114,7 +115,7 @@ export function isPrismaError(error: unknown, code: 'P2002' | 'P2025') {
 /** Read a JSON body; null when it is missing or not JSON. */
 export async function readJson(req: Request): Promise<unknown | null> {
   try {
-    return await req.json();
+    return withoutNulDeep(await req.json());
   } catch {
     return null;
   }

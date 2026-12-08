@@ -108,7 +108,7 @@ describe('proxy', () => {
 
     it('returns 403 when the role is not allowed', async () => {
       const res = await proxy(
-        makeRequest('/api/admin/users', {
+        makeRequest('/api/file/upload', {
           Authorization: `Bearer ${tokenFor('USER')}`,
         })
       );
@@ -119,10 +119,10 @@ describe('proxy', () => {
     });
 
     it.each<Role>(['ADMIN', 'SUPER_ADMIN'])(
-      'allows %s on admin routes',
+      'allows %s on upload',
       async (role) => {
         const res = await proxy(
-          makeRequest('/api/admin/users', {
+          makeRequest('/api/file/upload', {
             Authorization: `Bearer ${tokenFor(role)}`,
           })
         );
@@ -131,6 +131,7 @@ describe('proxy', () => {
     );
 
     it.each([
+      '/api/auth/logout',
       '/api/users',
       '/api/users/3',
       '/api/certificates',
@@ -228,7 +229,7 @@ describe('proxy', () => {
     });
 
     it('does not treat a longer path as the same prefix', async () => {
-      expect((await proxy(makeRequest('/api/administrator'))).status).toBe(200);
+      expect((await proxy(makeRequest('/api/filesystem'))).status).toBe(200);
     });
   });
 

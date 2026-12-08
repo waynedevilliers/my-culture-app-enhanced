@@ -17,7 +17,8 @@ import {
   resetLimit,
   tooManyRequests,
 } from '@/lib/rate-limit';
-import { logServerError } from '@/lib/route-errors';
+import { logServerError, serverError } from '@/lib/route-errors';
+import { withoutNulDeep } from '@/lib/text-input';
 import type { Role } from '@/lib/types';
 
 const LOGIN_ROLES: readonly Role[] = ['ADMIN', 'SUPER_ADMIN'];
@@ -39,7 +40,7 @@ const INVALID_CREDENTIALS = () =>
 export async function login(req: Request) {
   let body: unknown;
   try {
-    body = await req.json();
+    body = withoutNulDeep(await req.json());
   } catch {
     return NextResponse.json(
       errorResponse('Validation failed', 'Request body must be JSON'),
@@ -64,10 +65,12 @@ export async function login(req: Request) {
   // the limit; a successful login gives its attempt back and clears the
   // account counter.
   const address = clientAddress(req);
-  const accountKey = `${address}|${email.toLowerCase()}`;
+  const emailKey = email.toLowerCase();
+  const accountKey = `${address}|${emailKey}`;
   const wait =
     (await hitLimit('loginAccount', accountKey)) ??
-    (await hitLimit('loginAddress', address));
+    (await hitLimit('loginAddress', address)) ??
+    (await hitLimit('loginEmail', emailKey));
   if (wait) return tooManyRequests(wait);
 
   try {
@@ -84,6 +87,7 @@ export async function login(req: Request) {
       return INVALID_CREDENTIALS();
     }
     await resetLimit('loginAccount', accountKey);
+    await resetLimit('loginEmail', emailKey);
     await refundLimit('loginAddress', address);
 
     const token = generateToken(user);
@@ -156,5 +160,34 @@ export async function getMe(req: Request) {
       },
       { status: 500 }
     );
+  }
+}
+
+/**
+ * POST /api/auth/logout (protected by the proxy)
+ *
+ * Ends every session of the account: raising tokenVersion makes all older
+ * tokens invalid (see lib/session.ts). Deleting the token in the browser
+ * alone would leave a copied token valid until it expires.
+ */
+export async function logout(req: Request) {
+  const user = extractUserFromHeaders(req.headers);
+  if (!user) {
+    return NextResponse.json(
+      errorResponse('Unauthorized', 'No valid token provided'),
+      { status: 401 }
+    );
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: user.userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    return NextResponse.json(successResponse(null, 'Logged out'), {
+      status: 200,
+    });
+  } catch (error) {
+    return serverError('Logout', error);
   }
 }

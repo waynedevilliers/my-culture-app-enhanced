@@ -741,6 +741,28 @@ describe('applications (super admin only)', () => {
     );
   });
 
+  it('checks the login before the body when rejecting', async () => {
+    const anonymous = await reject(
+      jsonRequest('/api/organizations/applications/4/reject', 'POST', {
+        rejectionNotes: 42,
+      }),
+      params(4)
+    );
+    expect(anonymous.status).toBe(401);
+
+    const orgAdmin = await reject(
+      jsonRequest(
+        '/api/organizations/applications/4/reject',
+        'POST',
+        { rejectionNotes: 42 },
+        asUser('ADMIN')
+      ),
+      params(4)
+    );
+    expect(orgAdmin.status).toBe(403);
+    expect(db.organization.findUnique).not.toHaveBeenCalled();
+  });
+
   it('returns 409 when the application was already decided', async () => {
     db.organization.findUnique.mockResolvedValue(
       pending({ approvalStatus: 'approved' })

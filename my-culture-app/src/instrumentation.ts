@@ -9,6 +9,28 @@
 
 import type { Instrumentation } from 'next';
 
+/**
+ * Runs once when the server starts. Off Vercel, links in emails
+ * (certificates, set password, newsletter) need APP_URL; without it they
+ * point to the address the server itself sees, often localhost.
+ */
+export function register() {
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !process.env.VERCEL &&
+    !process.env.APP_URL
+  ) {
+    console.warn(
+      JSON.stringify({
+        level: 'warn',
+        context: 'Startup',
+        message:
+          'APP_URL is not set: links in emails will use the address the server sees (for example http://localhost:3000). Set APP_URL to the public address.',
+      })
+    );
+  }
+}
+
 export const onRequestError: Instrumentation.onRequestError = (
   error,
   request,

@@ -113,6 +113,12 @@ export default async function CertificatePage({ params }: Props) {
           .certificate-sheet { width: calc(210mm * 792 / 612); margin: 0 auto; box-shadow: none; }
         }
       `}</style>
+      {/* The certificate is a drawing; screen readers get a heading. */}
+      <h1 className="sr-only">
+        {language === 'en'
+          ? `Certificate for ${recipient.name}, ${certificate.organization.name}`
+          : `Zertifikat für ${recipient.name}, ${certificate.organization.name}`}
+      </h1>
       <div className="certificate-sheet w-full max-w-screen-xl shadow-lg">
         <CertificateDesign
           organizationName={certificate.organization.name}

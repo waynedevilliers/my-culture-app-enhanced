@@ -15,6 +15,7 @@ import {
   validationError,
 } from '@/lib/route-errors';
 import { clientAddress, hitLimit, tooManyRequests } from '@/lib/rate-limit';
+import { withoutNul } from '@/lib/text-input';
 
 const DUPLICATE_EMAIL = 'An organization with this email already exists';
 
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
   const fields: Record<string, string> = {};
   for (const name of TEXT_FIELDS) {
     const value = form.get(name);
-    if (typeof value === 'string') fields[name] = value;
+    if (typeof value === 'string') fields[name] = withoutNul(value);
   }
 
   const parsed = ApplicationSchema.safeParse(fields);

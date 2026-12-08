@@ -28,6 +28,7 @@ import {
   serverError,
   validationError,
 } from '@/lib/route-errors';
+import { searchParam } from '@/lib/text-input';
 
 const unauthorized = () =>
   NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
@@ -41,7 +42,7 @@ export async function GET(req: Request) {
     query.get('page') ?? undefined,
     query.get('limit') ?? undefined
   );
-  const search = (query.get('search') ?? '').trim().slice(0, 100);
+  const search = searchParam(query);
 
   try {
     const actor = await loadActor(auth.user.userId);

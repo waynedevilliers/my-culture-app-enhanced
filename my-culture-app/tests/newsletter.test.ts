@@ -22,6 +22,7 @@ const db = vi.hoisted(() => ({
     updateMany: vi.fn(),
     deleteMany: vi.fn(),
   },
+  newsletterDelivery: { groupBy: vi.fn() },
 }));
 vi.mock('@/lib/prisma', () => ({ prisma: db }));
 
@@ -522,6 +523,34 @@ describe('newsletters (super admin)', () => {
     expect(query.skip).toBe(10);
     expect(query.select).not.toHaveProperty('content');
     expect(query.select).not.toHaveProperty('html');
+  });
+
+  it('adds the sent and failed emails of sent newsletters', async () => {
+    db.newsletter.findMany.mockResolvedValue([
+      { id: 1, subject: 'Entwurf', sendStartedAt: null },
+      {
+        id: 2,
+        subject: 'Herbst',
+        sendStartedAt: new Date(),
+        recipientCount: 5,
+      },
+    ]);
+    db.newsletter.count.mockResolvedValue(2);
+    db.newsletterDelivery.groupBy.mockResolvedValue([
+      { newsletterId: 2, status: 'sent', _count: { _all: 3 } },
+      { newsletterId: 2, status: 'failed', _count: { _all: 2 } },
+    ]);
+
+    const res = await listNewsletters(
+      jsonRequest('/api/newsletters', 'GET', undefined, asSuper)
+    );
+    const { results } = await res.json();
+
+    expect(db.newsletterDelivery.groupBy.mock.calls[0][0].where).toMatchObject({
+      newsletterId: { in: [2] },
+    });
+    expect(results[0]).toMatchObject({ sentCount: 0, failedCount: 0 });
+    expect(results[1]).toMatchObject({ sentCount: 3, failedCount: 2 });
   });
 
   it('creates a newsletter with sanitised HTML', async () => {

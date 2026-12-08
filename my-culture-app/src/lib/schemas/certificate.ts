@@ -2,6 +2,7 @@
 // renders them as text, never as HTML.
 
 import { z } from 'zod';
+import { IdSchema } from './organization';
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -33,7 +34,7 @@ const RecipientSchema = z.object({
 export const CertificateSchema = z.object({
   // Super admins choose the organisation; organisation admins always issue
   // for their own, so the field is ignored for them.
-  organizationId: z.coerce.number().int().positive().optional(),
+  organizationId: IdSchema.optional(),
   language: z.enum(CERTIFICATE_LANGUAGES).default('de'),
   color: z.enum(CERTIFICATE_COLOR_NAMES).default('green'),
   introText: text(400).min(1, 'Intro text is required'),

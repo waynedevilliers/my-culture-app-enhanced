@@ -144,6 +144,31 @@ describe('login', () => {
   );
 });
 
+describe('login with a faked address per attempt', () => {
+  // Behind a proxy that passes on the client's X-Forwarded-For, every
+  // attempt can claim a new address. The per-email limit still holds.
+  it(
+    `blocks an email after ${LIMITS.loginEmail.points} wrong passwords from any addresses`,
+    { timeout: 30_000 },
+    async () => {
+      const email = 'sprayed@example.com';
+      for (let i = 0; i < LIMITS.loginEmail.points; i++) {
+        expect(
+          (
+            await loginRoute(
+              loginRequest(nextAddress(), 'wrong-password', email)
+            )
+          ).status
+        ).toBe(401);
+      }
+      const blocked = await loginRoute(
+        loginRequest(nextAddress(), PASSWORD, email)
+      );
+      expect(blocked.status).toBe(429);
+    }
+  );
+});
+
 describe('Join us and set password', () => {
   it(`refuses Join us applications after ${LIMITS.apply.points} per hour`, async () => {
     const address = nextAddress();

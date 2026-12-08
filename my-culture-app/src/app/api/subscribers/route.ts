@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { getPaginationParams } from '@/lib/api';
 import { requireRole, SUPER_ADMIN_ONLY } from '@/lib/authz';
 import { serverError } from '@/lib/route-errors';
+import { searchParam } from '@/lib/text-input';
 
 export async function GET(req: Request) {
   const auth = requireRole(req, SUPER_ADMIN_ONLY);
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
     query.get('page') ?? undefined,
     query.get('limit') ?? undefined
   );
-  const search = (query.get('search') ?? '').trim().slice(0, 100);
+  const search = searchParam(query);
   const where = search
     ? { email: { contains: search, mode: 'insensitive' as const } }
     : {};

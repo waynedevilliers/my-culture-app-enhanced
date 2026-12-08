@@ -16,11 +16,9 @@ import {
   FaNewspaper,
   FaCertificate,
   FaClipboardCheck,
-  FaBell,
 } from 'react-icons/fa6';
 import { RiCommunityFill } from 'react-icons/ri';
 import { useState } from 'react';
-import NotificationCenter from '../notification/NotificationCenter';
 
 const Navigation = () => {
   const { logout, user } = useUser();
@@ -29,7 +27,6 @@ const Navigation = () => {
   const isSuperAdmin = user?.role === 'superAdmin';
   const { t } = useTranslation();
   const [isChecked, setIsChecked] = useState(false);
-  const [notificationCenterOpen, setNotificationCenterOpen] = useState(false);
 
   const drawerHandler = () => {
     setIsChecked(!isChecked);
@@ -45,19 +42,6 @@ const Navigation = () => {
         className="drawer-toggle"
       />
       <div className="drawer-content flex justify-end items-center m-4 gap-2">
-        {/* Notification Bell */}
-        <button
-          onClick={() => setNotificationCenterOpen(true)}
-          className="btn btn-ghost btn-circle relative"
-          title="Notifications"
-        >
-          <FaBell className="text-xl" />
-          {/* Notification Badge - would be dynamic based on unread count */}
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-            2
-          </span>
-        </button>
-
         <label
           htmlFor="dashboard-drawer"
           className="btn btn-ghost drawer-button lg:hidden"
@@ -296,12 +280,6 @@ const Navigation = () => {
           </li>
         </ul>
       </div>
-
-      {/* Notification Center Modal */}
-      <NotificationCenter
-        isOpen={notificationCenterOpen}
-        onClose={() => setNotificationCenterOpen(false)}
-      />
     </nav>
   );
 };

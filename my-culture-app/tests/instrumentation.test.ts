@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { onRequestError } from '@/instrumentation';
+import { onRequestError, register } from '@/instrumentation';
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 describe('onRequestError', () => {
   it('logs the route pattern and digest, never the real address', async () => {
@@ -36,5 +39,33 @@ describe('onRequestError', () => {
       message: 'render failed',
     });
     expect(output).not.toContain('secret-private-code');
+  });
+});
+
+describe('register', () => {
+  it('warns at startup when a self-hosted production server has no APP_URL', () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL', '');
+    vi.stubEnv('APP_URL', '');
+    register();
+    expect(JSON.parse(spy.mock.calls[0][0] as string)).toMatchObject({
+      level: 'warn',
+      context: 'Startup',
+    });
+  });
+
+  it.each([
+    ['APP_URL is set', { APP_URL: 'https://grow.example' }],
+    ['on Vercel', { VERCEL: '1' }],
+    ['in development', { NODE_ENV: 'development' }],
+  ])('stays quiet %s', (_name, env) => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL', '');
+    vi.stubEnv('APP_URL', '');
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+    register();
+    expect(spy).not.toHaveBeenCalled();
   });
 });

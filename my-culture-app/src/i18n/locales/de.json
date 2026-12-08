@@ -149,6 +149,8 @@
     "retry": "Erneut versuchen"
   },
   "organizationDetails": {
+    "loadError": "Die Organisation konnte nicht geladen werden.",
+    "loadErrorTitle": "Organisation konnte nicht geladen werden",
     "backToOrganizations": "Zurück zu den Organisationen",
     "aboutTitle": "Über unsere Organisation",
     "contactTitle": "Kontakt aufnehmen",
@@ -196,7 +198,11 @@
     "email": "E-Mail-Adresse",
     "password": "Passwort",
     "loginButton": "Anmelden",
-    "forgotPassword": "Passwort vergessen?"
+    "forgotPassword": "Passwort vergessen?",
+    "errors": {
+      "wrong": "E-Mail-Adresse oder Passwort ist falsch.",
+      "failed": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut."
+    }
   },
   "events": {
     "title": "Veranstaltungen",
@@ -515,7 +521,8 @@
       "statusDraft": "Entwurf",
       "statusStarting": "wird gestartet …",
       "statusSending": "wird gesendet: {{done}} / {{total}}",
-      "statusSent": "gesendet am {{date}} an {{count}}",
+      "statusSent": "gesendet am {{date}}: {{count}} von {{total}}",
+      "statusFailed": "{{count}} fehlgeschlagen",
       "statusInterrupted": "unterbrochen",
       "copy": "kopieren",
       "copied": "Kopie erstellt.",

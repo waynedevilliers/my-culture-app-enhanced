@@ -90,8 +90,15 @@ test('certificate: create -> private link -> print page -> revoke', async ({
   const guest = await browser.newContext();
   const guestPage = await guest.newPage();
   await guestPage.goto(link);
-  await expect(guestPage.getByText('Kim Bühne')).toBeVisible();
-  await expect(guestPage.getByText(organizationName)).toBeVisible();
+  const design = guestPage.locator('.certificate-design');
+  await expect(design.getByText('Kim Bühne')).toBeVisible();
+  await expect(design.getByText(organizationName)).toBeVisible();
+  await expect(
+    guestPage.getByRole('heading', {
+      level: 1,
+      name: `Zertifikat für Kim Bühne, ${organizationName}`,
+    })
+  ).toBeAttached();
   // No logo of its own: the grow logo is shown.
   await expect(guestPage.locator('.certificate-design img')).toHaveAttribute(
     'src',

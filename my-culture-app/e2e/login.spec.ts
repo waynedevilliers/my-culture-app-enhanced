@@ -1,4 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
+import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/lib/auth';
+
+const prisma = new PrismaClient();
+test.afterAll(() => prisma.$disconnect());
 
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || 'admin@example.org';
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? '';
@@ -35,15 +40,38 @@ test.describe('Admin login', () => {
     ).not.toBe('');
   });
 
-  test('refuses a wrong password and stores nothing', async ({ page }) => {
+  test('refuses a wrong password, says so and stores nothing', async ({
+    page,
+  }) => {
     expect(await submitLogin(page, ADMIN_EMAIL, 'Wrong-Password-1')).toBe(401);
     expect(await token(page)).toBeNull();
+    // The form stays open with a message instead of closing silently.
+    const form = page.locator('#login-form');
+    await expect(form.getByRole('alert')).toHaveText(
+      'E-Mail-Adresse oder Passwort ist falsch.'
+    );
+    await expect(form.locator('#email')).toBeVisible();
   });
 
   test('logs in, keeps the session on reload, opens the dashboard and logs out', async ({
     page,
   }) => {
-    expect(await submitLogin(page, ADMIN_EMAIL, ADMIN_PASSWORD)).toBe(200);
+    // Its own account: logging out ends every session of the account, which
+    // would log out the other tests that use the seeded admin.
+    const email = `logout-${Date.now()}@example.com`;
+    const password = 'Logout-Test-Password-1';
+    await prisma.user.create({
+      data: {
+        email,
+        password: await hashPassword(password),
+        firstName: 'Logout',
+        lastName: 'Test',
+        role: 'SUPER_ADMIN',
+        verified: true,
+      },
+    });
+
+    expect(await submitLogin(page, email, password)).toBe(200);
     // The page stores the token after the response arrives.
     await expect.poll(() => token(page)).not.toBeNull();
     await expect(page.locator('.avatar').first()).toBeVisible();
@@ -59,8 +87,19 @@ test.describe('Admin login', () => {
 
     await page.goto('/');
     await page.locator('.avatar').first().click();
+    const stored = await token(page);
+    const loggedOut = page.waitForResponse((r) =>
+      r.url().endsWith('/api/auth/logout')
+    );
     await page.getByRole('button', { name: 'Abmelden' }).first().click();
+    expect((await loggedOut).status()).toBe(200);
     await expect.poll(() => token(page)).toBeNull();
+
+    // Logging out ends the session on the server: the old token is refused.
+    const afterLogout = await page.request.get('/api/auth/me', {
+      headers: { Authorization: `Bearer ${stored}` },
+    });
+    expect(afterLogout.status()).toBe(401);
   });
 
   test('a forged token is refused', async ({ page }) => {
