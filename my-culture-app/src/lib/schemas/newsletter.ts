@@ -37,7 +37,8 @@ export const SubscriberTokenSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{32}$/, 'This link is not valid'),
 });
 
-export const IdSchema = z.coerce.number().int().positive();
+// The same id check as everywhere else (largest PostgreSQL integer).
+export { IdSchema } from './organization';
 
 export const NewsletterSettingsSchema = z.object({
   enabled: z.boolean({ error: 'enabled must be true or false' }),

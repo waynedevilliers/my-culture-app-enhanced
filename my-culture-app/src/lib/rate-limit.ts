@@ -20,6 +20,9 @@ export const LIMITS = {
   loginAccount: { points: 5, duration: 15 * MINUTE },
   // Failed logins from one address, across all emails.
   loginAddress: { points: 30, duration: 15 * MINUTE },
+  // Failed logins for one email, across all addresses. The address can be
+  // faked behind a badly set-up proxy; this limit holds anyway.
+  loginEmail: { points: 20, duration: 15 * MINUTE },
   // Join us applications from one address.
   apply: { points: 10, duration: 60 * MINUTE },
   // Set-password attempts from one address.

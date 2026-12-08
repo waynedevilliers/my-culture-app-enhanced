@@ -30,10 +30,9 @@ moving to your own server involves. As of December 2026.
 ## Placeholders and things not built
 
 - Homepage and organisation page: the figures, programme and activity cards
-  are fixed text.
+  are fixed text; on the organisation page they are in English.
 - Help page (empty), calendar, events, locations and categories (hidden;
   old code in the git tag `legacy-final`).
-- The dashboard bell shows sample notifications, not real ones.
 - No confirmation email when a Join us application is submitted.
 - The chosen language is not kept after a reload (the site starts in
   German); the profile form's labels are German only.
@@ -48,21 +47,28 @@ The app needs Node.js 22, PostgreSQL and an SMTP account. Steps:
    at least 12 characters). The seed also adds one sample organisation and
    one sample subscriber; delete them in the dashboard.
 2. **Environment:** set the variables from `.env.example`: `DATABASE_URL`,
-   `JWT_SECRET` (at least 32 characters), `APP_URL`, `EMAIL_*`.
+   `JWT_SECRET` (at least 32 characters), `APP_URL`, `EMAIL_*`. Without
+   `APP_URL`, links in emails point to the address the server sees (often
+   `localhost`); the server logs a warning at startup.
 3. **Images:** in production, uploads only work with Vercel Blob
    (`BLOB_READ_WRITE_TOKEN`) and are refused without it. Either keep Vercel
    Blob, or change `src/lib/storage.ts` to store images on the server's disk
    (the code already does this in development, in `public/uploads`) or in
    S3-compatible storage. Images already uploaded have Vercel Blob addresses
    in the database and need to be copied and their addresses updated.
-4. **Build and start:** `npm ci && npm run build && npm start`, behind a
+4. **Web server in front:** the app reads the visitor's address from
+   `X-Forwarded-For` for its rate limits. The web server must replace that
+   header with the real address, not add to what the visitor sent (nginx:
+   `proxy_set_header X-Forwarded-For $remote_addr;`). Otherwise the limits
+   per address can be dodged; the login limit per email still holds.
+5. **Build and start:** `npm ci && npm run build && npm start`, behind a
    web server with HTTPS. Outside Vercel, the build does not change the
    database: run `npx prisma db push` yourself after a schema change.
-5. **Logs:** errors are written to the server log as JSON lines with a
+6. **Logs:** errors are written to the server log as JSON lines with a
    short reference that users see on error pages. Keep the logs for a while
    and consider an error tracking service. Details: README, "Errors: what
    users see, what developers get".
-6. **Vercel:** once the new server runs, remove the Vercel project and the
+7. **Vercel:** once the new server runs, remove the Vercel project and the
    Blob store, and move the domain.
 
 ## Good to know
@@ -79,6 +85,12 @@ The app needs Node.js 22, PostgreSQL and an SMTP account. Steps:
   in Vercel). Whatever is created, changed or deleted on a preview changes
   the real data. For testing, use a local database or give previews their
   own Neon branch.
+- **Speed check:** `lighthouserc.json` runs at desktop speed (fast
+  processor and network), so it passes. On a throttled phone the start
+  page, Join us and the organisations list show their main content after
+  3.5 to 4 seconds. The main causes are text that fades in only after the
+  JavaScript has loaded, and the organisations list loading its data in
+  the browser.
 - **Major dependency updates** (Prisma 7, Tailwind 4 with DaisyUI 5,
   ESLint 10 and others) are not done yet; each needs its own pull request
   and testing. List: [`GITHUB.md`](GITHUB.md).

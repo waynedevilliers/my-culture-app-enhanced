@@ -73,6 +73,11 @@ cannot remove their own super admin role or delete their own account.
    `x-user-*` headers a client sent, and passes the user to the route
    handler as `x-user-id`, `x-user-email` and `x-user-role`.
 4. Route handlers read them with `extractUserFromHeaders` from `src/lib/api.ts`.
+5. `POST /api/auth/logout` raises `tokenVersion` too, so logging out ends
+   every session of the account, also a copied token. The browser deletes
+   its token either way. If that request fails (offline, server error), a
+   message says so and points to the password change, which also ends every
+   session; until then a copied token stays valid until it expires.
 
 `JWT_SECRET` has no default: without it (or if it is shorter than 32
 characters) no token can be signed or verified.
@@ -84,7 +89,8 @@ characters) no token can be signed or verified.
   emailed to the organisation (see FEATURES, "Emails the app sends").
 - A **super admin** approves (the organisation is published) or rejects it in
   Dashboard > Applications. Admins without the super admin role cannot.
-  Approving does not create a login for the organisation.
+  Approving creates a login only when the application names an admin (see
+  "Organisation admins").
 - Organisations an admin creates in the dashboard are approved directly and
   can be published with the toggle in the list.
 - Public routes only return approved and published organisations, and only
@@ -191,7 +197,8 @@ Rate limits (`src/lib/rate-limit.ts`, rate-limiter-flexible) answer 429 with
 
 | Endpoint | Limit |
 | --- | --- |
-| Login | 5 failed attempts per email and address, 30 per address, per 15 minutes; a successful login clears the email counter |
+| Login | 5 failed attempts per email and address, 30 per address, 20 per email from any address, per 15 minutes; a successful login clears the email counters |
+| Password change (profile) | 5 per user per 15 minutes |
 | Join us (`/api/organizations/apply`) | 10 applications per address per hour |
 | Set password | 10 attempts per address per 15 minutes |
 | Newsletter sign-up | 10 per address per hour |
@@ -386,8 +393,11 @@ src/tests/                UI tests moved from the old app (jsdom)
 
 ## Tests
 
-`npm test` runs two Vitest projects: `api` (Node: auth, proxy, login, seed
-config, router) and `ui` (jsdom: tests moved from the old app).
+`npm test` runs two Vitest projects: `api` (Node, `tests/`: every API
+route, the proxy, rate limits, sending, seeds, error logging) and `ui`
+(jsdom, `src/tests/`: components such as the error pages, load errors,
+certificate design and newsletter sign-up). `npm run e2e` runs Playwright
+with axe against a production build and a real database (`e2e/`).
 
 ### Removed UI tests
 
@@ -449,7 +459,14 @@ has notes and screenshots in `docs/`.
 
 | PR | Change | Docs |
 | --- | --- | --- |
-| (this PR) | Error and 404 pages; organisations list shows load errors; translated error messages in the dashboard; error reference and stack in the server log | `docs/error-handling/` |
+| (this PR) | Start page: fixed 64px under the navbar instead of a full-height hero, heading without "Kul-tur" hyphenation; review findings: login shows why it failed; logout ends the session on the server and says when that failed; login limit per email; newsletter list shows sent and failed emails; organisation page tells "not found" from "could not load"; made-up notification bell removed; hidden heading on the certificate page; no NUL-character 500s; no query values in error logs; startup warning without `APP_URL`; cache headers for `public/` | `docs/review-findings/`, `docs/hero-spacing/` |
+| #70 | Handover notes (`docs/HANDOVER.md`) and a clearer root README | |
+| #69 | Error and 404 pages; organisations list shows load errors; translated error messages in the dashboard; error reference and stack in the server log | `docs/error-handling/` |
+| #68 | GitHub setup recorded before the repository goes private (`docs/GITHUB.md`) | |
+| #67 | Handover cleanup: dependency updates, code tidy, unused tables (events, categories, blog, gallery) removed | |
+| #58 | `legacy/` removed; kept in the tag `legacy-final` | |
+| #57 | cross-spawn updated for a critical advisory | |
+| #56 | Feature guide (`docs/FEATURES.md`); newsletter noted as switched off | |
 | #55 | Newsletter sending: batches with progress, "Test an mich", resume, one-click unsubscribe; sent newsletters locked, "kopieren" makes a new draft | `docs/newsletter/` |
 | #54 | End-to-end tests for the whole newsletter subscriber journey | |
 | #53 | Field errors on Join us shown next to each field; larger tap areas in the footer | `docs/join-us-errors/` |

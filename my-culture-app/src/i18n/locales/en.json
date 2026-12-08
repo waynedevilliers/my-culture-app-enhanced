@@ -149,6 +149,8 @@
     "retry": "Try again"
   },
   "organizationDetails": {
+    "loadError": "The organisation could not be loaded.",
+    "loadErrorTitle": "Organisation could not be loaded",
     "backToOrganizations": "Back to Organizations",
     "aboutTitle": "About Our Organization",
     "contactTitle": "Get in Touch",
@@ -196,7 +198,12 @@
     "email": "Email Address",
     "password": "Password",
     "loginButton": "Log In",
-    "forgotPassword": "Forgot Password?"
+    "forgotPassword": "Forgot Password?",
+    "errors": {
+      "wrong": "Email address or password is incorrect.",
+      "failed": "Login did not work. Please try again.",
+      "logoutFailed": "Logging out on the server failed. Change your password to end all sessions."
+    }
   },
   "events": {
     "title": "Events",
@@ -515,7 +522,8 @@
       "statusDraft": "Draft",
       "statusStarting": "starting …",
       "statusSending": "sending: {{done}} / {{total}}",
-      "statusSent": "sent on {{date}} to {{count}}",
+      "statusSent": "sent on {{date}}: {{count}} of {{total}}",
+      "statusFailed": "{{count}} failed",
       "statusInterrupted": "interrupted",
       "copy": "copy",
       "copied": "Copy created.",

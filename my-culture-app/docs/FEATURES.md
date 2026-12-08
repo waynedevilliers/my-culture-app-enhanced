@@ -41,7 +41,8 @@ immediately.
 ## Public website
 
 All public pages are in German first, with English as the second language
-(language switch in the menu; the choice is remembered in the browser).
+(language switch in the menu). The site always starts in German; the
+choice is not kept after a reload.
 
 ### Homepage (`/`)
 
@@ -102,6 +103,12 @@ verfügbar / Certificate not available"; an unknown code is a 404.
 
 - **Login** is a dialog opened from the menu. Only admins and super admins
   can log in; any other account gets the same answer as a wrong password.
+  A failed login keeps the dialog open and says why (wrong email or
+  password, too many attempts, no connection).
+- **Logout** ends the session on the server as well: a copied login token
+  stops working at once. It also logs out the account's other devices.
+  If the server cannot be reached, the browser still logs out and a message
+  says the server logout failed: changing the password ends all sessions.
 - **Set password** (`/set-password`): new organisation admins get a one-time
   link (valid 48 hours) to choose their password.
 - **Profile** (`/profile`, logged in): change name and email, and change the
@@ -177,8 +184,9 @@ The design is Christian's LaTeX certificate rebuilt in HTML and CSS.
 - **Switch:** turns the whole newsletter on and off, at once and without a
   redeploy. Off by default; it is off on production now.
 - **Overview:** each newsletter with its status (draft, sending with
-  progress, sent on a date to a number of people, interrupted) and the
-  actions that fit: edit, delete, "Test an mich", send, resume, copy.
+  progress, sent on a date with how many emails went out and how many
+  failed, interrupted) and the actions that fit: edit, delete, "Test an
+  mich", send, resume, copy.
 - **New newsletter / edit:** a subject and a block editor (text, headings,
   lists, images, links).
 - **Test an mich:** sends the newsletter only to the logged-in super admin.
@@ -223,7 +231,7 @@ working.
 - Login tokens are checked on every API request, and the role comes from
   the database.
 - Organisation admins only ever see their own organisation's data; anything
-  else answers 404.
+  else is refused (403) or answers 404.
 - All API input is validated with Zod.
 - Rate limits on login, Join us, set password and newsletter sign-up
   (counters in PostgreSQL).
@@ -239,7 +247,8 @@ of the [README](../README.md).
   with "Erneut versuchen". Both have the grow logo, a link to the start
   page and the contact email, in German or English.
 - If the organisations cannot be loaded, the list says so and offers a
-  retry instead of looking empty.
+  retry instead of looking empty. An organisation's own page does the same;
+  "not found" appears only for an organisation that really does not exist.
 - Dashboard messages are translated and say what to do (log in again,
   check the entries, email already used …). Server errors add a
   "Fehler-Nr." that leads the developer to the log line.
@@ -249,7 +258,6 @@ Details: README, "Errors: what users see, what developers get".
 ## Not built yet, or placeholder
 
 - Events, locations, categories and the calendar (hidden).
-- The dashboard bell shows sample notifications, not real ones.
 - The figures on the homepage and the organisation page, and the programme
   and activity cards on the organisation page (fixed text).
 - The Help page (empty).

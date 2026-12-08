@@ -16,29 +16,33 @@ import {
   FaBuilding,
 } from 'react-icons/fa6';
 import axios from 'axios';
+import LoadError from '../components/organization/LoadError';
 
 const OrganizationDetails = () => {
   const { id } = useParams();
   const { t } = useTranslation();
   const [organization, setOrganization] = useState(null);
   const [loading, setLoading] = useState(true);
+  // 'notFound' for an unknown or unpublished organisation, 'failed' when the
+  // server could not be reached or answered with an error.
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchOrganization = async () => {
-      try {
-        const response = await axios.get(`/api/organizations/${id}`);
-        setOrganization(response.data);
-      } catch (err) {
-        setError(err.response?.data?.message || 'Organization not found');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (id) {
-      fetchOrganization();
+  const fetchOrganization = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await axios.get(`/api/organizations/${id}`);
+      setOrganization(response.data);
+    } catch (err) {
+      const status = err.response?.status;
+      setError(status === 404 ? 'notFound' : 'failed');
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (id) fetchOrganization();
   }, [id]);
 
   if (loading) {
@@ -49,23 +53,27 @@ const OrganizationDetails = () => {
     );
   }
 
-  if (error) {
+  if (error === 'failed') {
     return (
-      <div className="min-h-screen pt-12 pb-16 flex items-center justify-center">
+      <main className="min-h-screen pt-12 pb-16 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">
-            {t('organizationDetails.notFound')}
-          </h1>
-          <p className="text-gray-600 mb-6">{error}</p>
-          <Link to="/organizations" className="btn btn-primary">
+          <h1 className="sr-only">{t('organizationDetails.loadErrorTitle')}</h1>
+          <LoadError
+            onRetry={fetchOrganization}
+            messageKey="organizationDetails.loadError"
+          />
+          <Link
+            to="/organizations"
+            className="text-primary underline hover:no-underline"
+          >
             {t('organizationDetails.backToOrganizations')}
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
-  if (!organization) {
+  if (error || !organization) {
     return (
       <div className="min-h-screen pt-12 pb-16 flex items-center justify-center">
         <div className="text-center">

@@ -2,11 +2,15 @@
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { findUnique } = vi.hoisted(() => ({ findUnique: vi.fn() }));
-vi.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique } } }));
+const { findUnique, update } = vi.hoisted(() => ({
+  findUnique: vi.fn(),
+  update: vi.fn(),
+}));
+vi.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique, update } } }));
 
 import { POST as loginRoute } from '@/app/api/auth/login/route';
 import { GET as meRoute } from '@/app/api/auth/me/route';
+import { POST as logoutRoute } from '@/app/api/auth/logout/route';
 import { hashPassword, verifyToken } from '@/lib/auth';
 
 const PASSWORD = 'Correct-Horse-1';
@@ -38,6 +42,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   findUnique.mockReset();
+  update.mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -179,6 +184,42 @@ describe('GET /api/auth/me', () => {
     findUnique.mockResolvedValue(null);
     const res = await meRoute(meRequest(proxyHeaders));
     expect(res.status).toBe(404);
+  });
+});
+
+describe('POST /api/auth/logout', () => {
+  const logoutRequest = (headers: Record<string, string> = {}) =>
+    new Request('http://localhost:3000/api/auth/logout', {
+      method: 'POST',
+      headers,
+    });
+  const proxyHeaders = {
+    'x-user-id': '7',
+    'x-user-email': 'admin@example.com',
+    'x-user-role': 'ADMIN',
+  };
+
+  it('raises tokenVersion, so every older token stops working', async () => {
+    update.mockResolvedValue({});
+    const res = await logoutRoute(logoutRequest(proxyHeaders));
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 7 },
+      data: { tokenVersion: { increment: 1 } },
+    });
+  });
+
+  it('returns 401 when the proxy forwarded no user', async () => {
+    const res = await logoutRoute(logoutRequest());
+    expect(res.status).toBe(401);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('answers 500 with a reference when the database fails', async () => {
+    update.mockRejectedValue(new Error('db down'));
+    const res = await logoutRoute(logoutRequest(proxyHeaders));
+    expect(res.status).toBe(500);
+    expect((await res.json()).reference).toMatch(/^[0-9a-f]{8}$/);
   });
 });
 

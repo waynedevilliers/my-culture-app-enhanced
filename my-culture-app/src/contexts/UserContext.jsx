@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 import { getUserInitials } from '../utils/userUtils.js';
 import { authHeaders } from '@/lib/auth-headers';
 
@@ -31,6 +33,7 @@ export function useUser() {
 }
 
 export function UserProvider({ children }) {
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [initials, setInitials] = useState(null);
@@ -42,17 +45,27 @@ export function UserProvider({ children }) {
       localStorage.setItem('token', response.data.data.token);
       return { success: true };
     } catch (error) {
-      return {
-        success: false,
-        error:
-          error.response?.data?.message || 'Login failed. Please try again.',
-      };
+      // The caller turns this into a translated message (apiErrorMessage).
+      return { success: false, error };
     }
   }
 
   async function logout() {
+    // End the session on the server too, so a copied token stops working.
+    // The browser forgets the token either way.
+    const headers = authHeaders();
     setUser(null);
     localStorage.removeItem('token');
+    try {
+      await axios.post('/api/auth/logout', null, { headers });
+    } catch (error) {
+      // A 401 means the session had already ended. Otherwise (offline, server
+      // error) the token stays valid until it expires: say so, and point to
+      // the password change, which ends every session.
+      if (error?.response?.status !== 401) {
+        toast.error(t('login.errors.logoutFailed'));
+      }
+    }
   }
 
   useEffect(() => {

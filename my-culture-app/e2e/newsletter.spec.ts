@@ -326,7 +326,8 @@ test.describe('dashboard', () => {
 
     await page.goto('/dashboard/newsletter');
     const row = page.getByRole('row', { name: new RegExp(`${subject} `) });
-    await expect(row).toContainText(/gesendet am .* an 3/);
+    // No delivery rows here, so nothing counts as sent.
+    await expect(row).toContainText(/gesendet am .*: 0 von 3/);
     await expect(row.getByRole('button', { name: 'bearbeiten' })).toHaveCount(
       0
     );

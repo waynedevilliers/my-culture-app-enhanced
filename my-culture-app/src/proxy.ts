@@ -19,9 +19,7 @@ const ALL_ROLES: Role[] = ['USER', 'ADMIN', 'MODERATOR', 'SUPER_ADMIN'];
 export const PROTECTED_ROUTES: ReadonlyArray<[prefix: string, roles: Role[]]> =
   [
     ['/api/auth/me', ALL_ROLES],
-    ['/api/admin', ['ADMIN', 'SUPER_ADMIN']],
-    ['/api/moderator', ['MODERATOR', 'ADMIN', 'SUPER_ADMIN']],
-    ['/api/user', ALL_ROLES],
+    ['/api/auth/logout', ALL_ROLES],
     ['/api/users', ALL_ROLES],
     ['/api/file', ['ADMIN', 'SUPER_ADMIN']],
     ['/api/certificates', ['ADMIN', 'SUPER_ADMIN']],

@@ -9,6 +9,7 @@ import { requireRole, SUPER_ADMIN_ONLY } from '@/lib/authz';
 import { logNewsletterEvent, sanitizeNewsletterHtml } from '@/lib/newsletter';
 import { NewsletterSchema } from '@/lib/schemas/newsletter';
 import { readJson, serverError, validationError } from '@/lib/route-errors';
+import { searchParam } from '@/lib/text-input';
 
 const newsletterListSelect = {
   id: true,
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
     query.get('page') ?? undefined,
     query.get('limit') ?? undefined
   );
-  const search = (query.get('search') ?? '').trim().slice(0, 100);
+  const search = searchParam(query);
   const where = search
     ? { subject: { contains: search, mode: 'insensitive' as const } }
     : {};
@@ -47,13 +48,34 @@ export async function GET(req: Request) {
     ]);
     const totalPages = Math.ceil(totalCount / limit);
 
+    // Sent and failed emails per newsletter, so the list shows what really
+    // went out rather than how many subscribers there were.
+    const started = results.filter((n) => n.sendStartedAt).map((n) => n.id);
+    const counts = started.length
+      ? await prisma.newsletterDelivery.groupBy({
+          by: ['newsletterId', 'status'],
+          where: {
+            newsletterId: { in: started },
+            status: { in: ['sent', 'failed'] },
+          },
+          _count: { _all: true },
+        })
+      : [];
+    const countOf = (id: number, status: string) =>
+      counts.find((c) => c.newsletterId === id && c.status === status)?._count
+        ._all ?? 0;
+
     return NextResponse.json({
       totalCount,
       totalPages,
       currentPage: page,
       hasNextPage: page < totalPages,
       hasPreviousPage: page > 1,
-      results,
+      results: results.map((newsletter) => ({
+        ...newsletter,
+        sentCount: countOf(newsletter.id, 'sent'),
+        failedCount: countOf(newsletter.id, 'failed'),
+      })),
     });
   } catch (error) {
     return serverError('List newsletters', error);

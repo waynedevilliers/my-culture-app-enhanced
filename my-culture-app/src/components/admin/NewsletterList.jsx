@@ -181,10 +181,16 @@ const NewsletterList = () => {
         : t('admin.newsletter.statusStarting');
     }
     if (newsletter.sentAt) {
-      return t('admin.newsletter.statusSent', {
+      const sent = t('admin.newsletter.statusSent', {
         date: new Date(newsletter.sentAt).toLocaleDateString(),
-        count: newsletter.recipientCount ?? 0,
+        count: newsletter.sentCount ?? 0,
+        total: newsletter.recipientCount ?? 0,
       });
+      return newsletter.failedCount
+        ? `${sent}, ${t('admin.newsletter.statusFailed', {
+            count: newsletter.failedCount,
+          })}`
+        : sent;
     }
     if (newsletter.sendStartedAt)
       return t('admin.newsletter.statusInterrupted');
